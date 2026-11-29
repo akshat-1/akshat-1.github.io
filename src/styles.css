@@ -173,6 +173,8 @@ html[data-theme="light"] .experience-card:hover { background: rgba(255, 255, 255
 .current-copy { max-width: 660px; }
 .current-statement { margin: 20px 0; color: var(--ink); font-size: clamp(1.6rem, 3vw, 2.65rem); letter-spacing: -.06em; line-height: 1.1; }
 .current-note { max-width: 525px; margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.7; }
+.current-note p { margin: 0; }
+.current-note p + p { margin-top: 1.15em; }
 .focus-stack { border-top: 1px solid var(--line); }
 .focus-item { display: flex; align-items: center; gap: 15px; padding: 17px 0; border-bottom: 1px solid var(--line); }
 .focus-item span { color: var(--violet); font-family: var(--mono); font-size: .6rem; }
