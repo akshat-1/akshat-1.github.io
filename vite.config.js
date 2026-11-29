@@ -9,7 +9,8 @@ export default defineConfig({
         rollupOptions: {
             input: {
                 main: resolve(process.cwd(), 'index.html'),
-                experience: resolve(process.cwd(), 'experience.html')
+                experience: resolve(process.cwd(), 'experience.html'),
+                simulation: resolve(process.cwd(), 'simulation.html')
             }
         }
     }

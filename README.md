@@ -71,6 +71,7 @@ To run the refresh immediately, open the repository's **Actions** tab, select **
 - The resume download is `public/Akshat_Porwal_Resume.pdf`.
 - The profile photo is `public/assets/profile-photo.png` and the IIT Madras logo is `public/assets/iitm-logo.png`.
 - Professional-experience cards open `experience.html` in a new tab with context-specific case-file content and an embedded view-only certificate. Browser PDF viewers and operating systems cannot technically prevent screenshots, but download/print controls are omitted and right-click is blocked inside the certificate frame.
+- The oscillator simulation lives on its own page, `simulation.html`, linked from the **Simulation lab** button in the header.
 - Update the GitHub and LinkedIn URLs in `src/data/portfolio.js` if the public profile URLs differ.
 
 ## Project structure
@@ -79,16 +80,22 @@ To run the refresh immediately, open the repository's **Actions** tab, select **
 .
 ├── index.html
 ├── experience.html                  # read-only experience case-file page
+├── simulation.html                  # standalone nonlinear-oscillator simulation lab
 ├── src/
 │   ├── data/portfolio.js
 │   ├── experiments/
 │   │   ├── neural.js
 │   │   ├── neural.css
 │   │   ├── robotics.js
-│   │   └── robotics.css
+│   │   ├── robotics.css
+│   │   ├── simulation.js
+│   │   ├── simulation-core.js
+│   │   └── simulation.css
 │   ├── main.js
 │   ├── experience.js
 │   ├── experience.css
+│   ├── simulation-page.js
+│   ├── simulation-page.css
 │   └── styles.css
 ├── public/
 │   ├── Akshat_Porwal_Resume.pdf

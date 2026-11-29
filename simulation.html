@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#070a12">
+    <meta name="description" content="Interactive nonlinear oscillator simulation lab — Akshat Porwal.">
+    <title>Simulation lab — Akshat Porwal</title>
+    <script>
+        try {
+            const storedTheme = localStorage.getItem('akshat-portfolio-theme');
+            const theme = storedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+            if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        } catch {}
+    </script>
+    <link rel="stylesheet" href="./src/styles.css">
+    <link rel="stylesheet" href="./src/experiments/simulation.css">
+    <link rel="stylesheet" href="./src/simulation-page.css">
+    <script data-goatcounter="https://akshat-1.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body class="simulation-page">
+    <div class="noise" aria-hidden="true"></div>
+    <header class="site-header is-scrolled">
+        <a class="brand" href="./index.html" aria-label="Back to Akshat Porwal portfolio">
+            <img class="brand-institute-logo" src="./assets/iitm-logo.png" alt="IIT Madras logo">
+            <img class="brand-profile-photo" src="./assets/profile-photo.png" alt="Akshat Porwal" role="button" tabindex="0" aria-haspopup="menu" aria-expanded="false" data-profile-trigger>
+            <span class="brand-copy">AKSHAT PORWAL<small>SIMULATION LAB</small></span>
+        </a>
+        <div class="profile-menu" data-profile-menu role="menu" hidden>
+            <a href="./Akshat_Porwal_Resume.pdf" download role="menuitem">Download resume <span>↓</span></a>
+            <a href="mailto:mpakshat@gmail.com" role="menuitem">Contact me <span>↗</span></a>
+        </div>
+        <span class="header-view-count" data-view-count tabindex="0" aria-label="Portfolio views" title="We use GoatCounter with GitHub Actions to keep count of site visits. The displayed count is updated every day.">Views / —</span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Switch to light mode">Light mode</button>
+        <a class="header-simulation" href="./simulation.html" aria-current="page">Simulation lab <span>↗</span></a>
+        <a class="header-resume" href="./index.html">Back to portfolio <span>↗</span></a>
+    </header>
+
+    <main class="simulation-detail" id="top">
+        <a class="detail-back" href="./index.html">← Back to portfolio</a>
+        <section class="content-section" id="simulation">
+            <div class="section-heading split-heading reveal"><div><p class="eyebrow">simulation lab</p><h2>Equations that<br><em>come alive.</em></h2></div><p class="section-lede">Numerically explore nonlinear oscillators, choose an initial phase point, and inspect live trajectories through any variables or custom formulas.</p></div>
+            <div id="simulation-root"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer"><span>© 2026 AKSHAT PORWAL</span><span>SIMULATION LAB</span><a href="./index.html#top">PORTFOLIO ↑</a></footer>
+    <script type="module" src="./src/simulation-page.js"></script>
+</body>
+</html>

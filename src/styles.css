@@ -58,8 +58,8 @@ html[data-theme="light"] .site-header.is-scrolled { background: rgba(245, 248, 2
 .brand-copy { color: var(--ink); font-family: var(--mono); font-size: .65rem; font-weight: 800; letter-spacing: .13em; line-height: 1.2; }
 .brand-copy small { display: block; margin-top: 3px; color: var(--faint); font-size: .48rem; font-weight: 500; letter-spacing: .1em; }
 .desktop-nav { display: flex; align-items: center; gap: clamp(18px, 2.5vw, 38px); margin-left: auto; color: var(--muted); font-family: var(--mono); font-size: .63rem; letter-spacing: .04em; }
-.desktop-nav a, .header-resume, .header-socials a, .social-links a, .social-links button { transition: color .2s ease; }
-.desktop-nav a:hover, .header-resume:hover, .header-socials a:hover, .social-links a:hover, .social-links button:hover { color: var(--cyan); }
+.desktop-nav a, .header-resume, .header-simulation, .header-socials a, .social-links a, .social-links button { transition: color .2s ease; }
+.desktop-nav a:hover, .header-resume:hover, .header-simulation:hover, .header-socials a:hover, .social-links a:hover, .social-links button:hover { color: var(--cyan); }
 .header-socials { display: flex; align-items: center; gap: 14px; color: var(--muted); font-family: var(--mono); font-size: .6rem; }
 .header-view-count { position: relative; color: var(--cyan); font-family: var(--mono); font-size: .58rem; letter-spacing: .04em; white-space: nowrap; cursor: help; }
 .profile-menu { position: absolute; top: calc(100% - 5px); left: 74px; z-index: 75; min-width: 190px; padding: 7px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--panel-solid); box-shadow: 0 16px 35px rgba(0, 0, 0, .28); }
@@ -69,8 +69,10 @@ html[data-theme="light"] .site-header.is-scrolled { background: rgba(245, 248, 2
 .profile-menu a span { color: var(--cyan); }
 .header-view-count::after { position: absolute; top: calc(100% + 10px); right: 0; z-index: 70; width: 245px; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 4px; color: var(--muted); background: var(--panel-solid); box-shadow: 0 12px 30px rgba(0, 0, 0, .25); content: "We use GoatCounter with GitHub Actions to keep count of site visits. The displayed count is updated every day."; font-family: var(--sans); font-size: .68rem; letter-spacing: 0; line-height: 1.45; opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; white-space: normal; }
 .header-view-count:hover::after, .header-view-count:focus-visible::after { opacity: 1; transform: translateY(0); }
+.header-simulation { padding: 9px 13px; border: 1px solid rgba(98, 238, 209, .45); border-radius: 5px; color: var(--ink); font-family: var(--mono); font-size: .63rem; white-space: nowrap; }
+.header-simulation[aria-current="page"] { border-color: var(--cyan); color: var(--cyan); }
 .header-resume { padding: 9px 13px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--ink); font-family: var(--mono); font-size: .63rem; }
-.header-resume span, .text-link span { color: var(--cyan); }
+.header-resume span, .header-simulation span, .text-link span { color: var(--cyan); }
 .theme-toggle { padding: 8px 11px; border: 1px solid var(--line-strong); border-radius: 5px; color: var(--muted); background: transparent; font-family: var(--mono); font-size: .58rem; cursor: pointer; transition: color .2s ease, border-color .2s ease, background .2s ease; }
 .theme-toggle:hover, .theme-toggle:focus-visible { border-color: var(--cyan); color: var(--cyan); background: rgba(98, 238, 209, .08); }
 .menu-toggle { display: none; width: 38px; height: 34px; border: 1px solid var(--line); border-radius: 5px; color: var(--ink); background: transparent; cursor: pointer; }
@@ -269,6 +271,7 @@ html[data-theme="light"] .contact-section { background: linear-gradient(145deg, 
     .webgl-status strong { font-size: .54rem; }
     .brand-copy { font-size: .57rem; }
     .header-resume { display: none; }
+    .header-simulation { display: none; }
     .header-socials { display: none; }
     .header-view-count { margin-left: auto; font-size: .5rem; }
     .profile-menu { top: calc(100% - 4px); left: 66px; min-width: 178px; }
