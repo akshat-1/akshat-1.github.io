@@ -12,7 +12,7 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false  # queue behind a running deploy instead of cancelling (or being cancelled)
 
 jobs:
   update-and-deploy:
@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # full history so the count commit can be rebased onto a newer main
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -44,7 +46,18 @@ jobs:
             echo "View count is unchanged."
           else
             git commit -m "chore: refresh portfolio view count"
-            git push
+            # main may have moved since checkout (e.g. a content push): replay the count commit on
+            # top of it and retry. -X theirs keeps this run's fresh count if the JSON files clash.
+            for attempt in 1 2 3 4 5; do
+              git pull --rebase -X theirs origin main
+              if git push origin HEAD:main; then
+                exit 0
+              fi
+              echo "Push rejected (attempt $attempt); retrying."
+              sleep $((attempt * 5))
+            done
+            echo "Could not push the refreshed view count." >&2
+            exit 1
           fi
 
       - name: Configure GitHub Pages
