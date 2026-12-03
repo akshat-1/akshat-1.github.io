@@ -89,8 +89,12 @@ function renderContent() {
     document.querySelector('[data-projects]').innerHTML = portfolio.projects.map((project) => {
         const tagName = project.link ? 'a' : 'article';
         const linkAttributes = project.link ? `href="${escapeHtml(project.link)}" target="_blank" rel="noreferrer"` : '';
-        return `<${tagName} class="project-card${project.link ? ' project-card-link' : ''} reveal" data-project-scene="${escapeHtml(project.scene)}" ${linkAttributes}><div class="project-card-top"><span>${escapeHtml(project.number)}</span><span>${escapeHtml(project.type)}</span></div><div class="project-card-body"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p><div class="project-result">${escapeHtml(project.result)}</div><div class="tag-row">${project.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div></div></${tagName}>`;
+        const demo = project.demoVideo;
+        const card = `<${tagName} class="project-card${project.link ? ' project-card-link' : ''}${demo ? ' has-demo' : ' reveal'}" data-project-scene="${escapeHtml(project.scene)}" ${linkAttributes}><div class="project-card-top"><span>${escapeHtml(project.number)}</span><span>${escapeHtml(project.type)}</span></div><div class="project-card-body"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p><div class="project-result">${escapeHtml(project.result)}</div><div class="tag-row">${project.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div></div></${tagName}>`;
+        // the demo button sits beside the card link (a button may not be nested inside a link)
+        return demo ? `<div class="project-card-wrap reveal">${card}<button class="project-demo-btn" type="button" data-demo-video="${escapeHtml(demo)}" data-demo-title="${escapeHtml(project.title)}" aria-label="Play the ${escapeHtml(project.title)} demo video">▶ Demo</button></div>` : card;
     }).join('');
+    setupDemoVideos();
 
     document.querySelector('[data-leadership]').innerHTML = portfolio.leadership.map((item) => `
         <article class="leadership-item reveal"><div class="leadership-marker"><span>${escapeHtml(item.metric)}</span></div><div class="leadership-copy"><p class="item-period">${escapeHtml(item.period)}</p><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.detail)}</p></div></article>
@@ -224,3 +228,45 @@ function init() {
 }
 
 init();
+
+function setupDemoVideos() {
+    const buttons = document.querySelectorAll('[data-demo-video]');
+    if (!buttons.length) return;
+    let modal = null;
+    let lastFocus = null;
+    const close = () => {
+        if (!modal) return;
+        const video = modal.querySelector('video');
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+        modal.remove();
+        modal = null;
+        document.removeEventListener('keydown', onKey);
+        document.body.classList.remove('demo-open');
+        lastFocus?.focus();
+    };
+    const onKey = (event) => { if (event.key === 'Escape') close(); };
+    buttons.forEach((button) => button.addEventListener('click', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        close();
+        lastFocus = button;
+        modal = document.createElement('div');
+        modal.className = 'demo-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', `${button.dataset.demoTitle} demo video`);
+        modal.innerHTML = `<div class="demo-modal-box"><div class="demo-modal-head"><span>${escapeHtml(button.dataset.demoTitle)} · demo</span><button type="button" class="demo-modal-close" aria-label="Close video">✕</button></div><video controls autoplay playsinline preload="auto"></video></div>`;
+        const video = modal.querySelector('video');
+        video.src = button.dataset.demoVideo;  // loaded only when asked for
+        modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+        modal.querySelector('.demo-modal-close').addEventListener('click', close);
+        document.addEventListener('keydown', onKey);
+        document.body.appendChild(modal);
+        document.body.classList.add('demo-open');
+        modal.querySelector('.demo-modal-close').focus();
+        video.play().catch(() => {});  // autoplay with sound may be blocked: the controls stay available
+    }));
+}
+

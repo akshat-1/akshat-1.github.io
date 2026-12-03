@@ -189,6 +189,19 @@ html[data-theme="light"] .experience-card:hover { background: rgba(255, 255, 255
 .project-card-top { display: flex; justify-content: space-between; padding: 18px 20px 0; color: var(--faint); font-family: var(--mono); font-size: .58rem; text-transform: uppercase; }
 .project-card-top span:first-child { color: var(--cyan); }
 .project-card-body { padding: 22px 20px 24px; }
+.project-card-wrap { position: relative; }
+.project-card-wrap .project-card { height: 100%; }
+.project-card.has-demo .project-card-top { padding-right: 112px; }
+.project-demo-btn { position: absolute; top: 12px; right: 14px; z-index: 2; padding: 6px 12px; border: 1px solid var(--cyan); border-radius: 999px; background: var(--panel-solid); color: var(--cyan); font-family: var(--mono); font-size: .62rem; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: transform .25s ease, background .2s ease, color .2s ease; }
+.project-demo-btn:hover, .project-demo-btn:focus-visible { background: var(--cyan); color: var(--bg); outline: none; }
+.project-card-wrap:hover .project-demo-btn { transform: translateY(-5px); }
+.demo-modal { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 24px; background: rgba(4, 7, 14, .82); backdrop-filter: blur(6px); }
+.demo-modal-box { width: min(1100px, 100%); border: 1px solid var(--line-strong); border-radius: 12px; overflow: hidden; background: var(--panel-solid); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
+.demo-modal-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; color: var(--muted); font-family: var(--mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .06em; }
+.demo-modal-close { border: 0; background: transparent; color: var(--ink); font-size: 1rem; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+.demo-modal-close:hover, .demo-modal-close:focus-visible { background: var(--line); outline: none; }
+.demo-modal video { display: block; width: 100%; max-height: calc(100vh - 120px); background: #000; }
+body.demo-open { overflow: hidden; }
 .project-card-body h3 { margin-bottom: 9px; font-size: 1.26rem; letter-spacing: -.04em; }
 .project-card-body p { min-height: 62px; margin-bottom: 11px; color: var(--muted); font-size: .78rem; line-height: 1.62; }
 .project-result { margin-bottom: 17px; color: var(--amber); font-family: var(--mono); font-size: .6rem; letter-spacing: .05em; text-transform: uppercase; }
