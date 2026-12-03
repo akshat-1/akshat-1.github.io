@@ -116,8 +116,9 @@ export const portfolio = {
             description: 'Built a local tool that reads PyTorch, Keras and Flax repos and draws the model as an interactive graph, with zero-memory shape tracing, ML lints, weight health checks, GPU profiling and a block-by-block model builder.',
             tags: ['PyTorch', 'Static analysis', 'FastAPI', 'React', 'JAX / Keras'],
             scene: 'archlens',
-            link: 'https://github.com/akshat-1/ArchLens-AI-Made-Easy',
-            demoVideo: './assets/archlens-demo.mp4'
+            link: 'https://github.com/akshat-1/archlens-ml',
+            demoVideo: './assets/archlens-demo.mp4',
+            liveReport: './archlens/'
         },
         {
             number: '03',

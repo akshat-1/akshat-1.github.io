@@ -1,0 +1,253 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="275.9pt" height="1222.8pt" viewBox="0 0 275.9 1222.8" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<title>MiniDiT</title>
+<g data-node-id="blocks.0" class="node">
+<rect x="85.4" y="322.4" width="141.49" height="670.5" rx="4" fill="none" stroke="#6E6E6E" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="90.4" y="331.95" font-size="7.65" text-anchor="start" fill="#6E6E6E" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">DiTBlock ×4</text>
+</g>
+<polyline points="174.5,22.4 174.5,44.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="174.5,48.4 172.61,44.2 176.39,44.2" fill="#3C3C3C"/>
+<polyline points="242,68.4 242,89.4 187.14,89.4 187.14,92.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="187.14,96.4 185.25,92.2 189.03,92.2" fill="#3C3C3C"/>
+<polyline points="52.48,22.4 52.48,47.7" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="52.48,51.9 50.59,47.7 54.37,47.7" fill="#3C3C3C"/>
+<polyline points="52.48,66.9 52.48,77.4 99.96,77.4 99.96,92.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="99.96,96.4 98.07,92.2 101.85,92.2" fill="#3C3C3C"/>
+<polyline points="99.96,111.4 99.96,133.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="99.96,137.4 98.07,133.2 101.85,133.2" fill="#3C3C3C"/>
+<polyline points="99.96,159.4 99.96,181.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="99.96,185.4 98.07,181.2 101.85,181.2" fill="#3C3C3C"/>
+<polyline points="99.96,207.4 99.96,229.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="99.96,233.4 98.07,229.2 101.85,229.2" fill="#3C3C3C"/>
+<polyline points="105.24,22.4 105.24,44.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="105.24,48.4 103.35,44.2 107.13,44.2" fill="#3C3C3C"/>
+<polyline points="99.96,255.4 99.96,277.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="99.96,281.4 98.07,277.2 101.85,277.2" fill="#3C3C3C"/>
+<polyline points="105.24,70.4 105.24,81.4 32.98,81.4 32.98,270.4 99.96,270.4 99.96,277.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="99.96,281.4 98.07,277.2 101.85,277.2" fill="#3C3C3C"/>
+<polyline points="99.96,296.4 99.96,319.9 117.4,319.9 117.4,339.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,343.4 115.51,339.2 119.29,339.2" fill="#3C3C3C"/>
+<polyline points="117.4,365.4 117.4,376.4 152.27,376.4 152.27,387.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,391.4 150.38,387.2 154.16,387.2" fill="#3C3C3C"/>
+<polyline points="187.14,111.4 187.14,128.4 245.89,128.4 245.89,323.9 187.14,323.9 187.14,339.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="187.14,343.4 185.25,339.2 189.03,339.2" fill="#3C3C3C"/>
+<polyline points="187.14,365.4 187.14,380.4 238.89,380.4 238.89,436.15 152.27,436.15 152.27,436.47" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,439.4 150.95,436.47 153.59,436.47" fill="#3C3C3C"/>
+<polyline points="137.87,413.4 137.87,416.65 152.27,416.65 152.27,435.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,439.4 150.38,435.2 154.16,435.2" fill="#3C3C3C"/>
+<polyline points="152.27,454.4 152.27,476.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,480.4 150.38,476.2 154.16,476.2" fill="#3C3C3C"/>
+<polyline points="152.27,413.4 152.27,419.9 73.4,419.9 73.4,469.4 152.27,469.4 152.27,476.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,480.4 150.38,476.2 154.16,476.2" fill="#3C3C3C"/>
+<polyline points="152.27,495.4 152.27,517.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,521.4 150.38,517.2 154.16,517.2" fill="#3C3C3C"/>
+<polyline points="152.27,413.4 152.27,419.9 73.4,419.9 73.4,554.4 152.27,554.4 152.27,565.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,569.4 150.38,565.2 154.16,565.2" fill="#3C3C3C"/>
+<polyline points="152.27,543.4 152.27,565.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,569.4 150.38,565.2 154.16,565.2" fill="#3C3C3C"/>
+<polyline points="187.14,111.4 187.14,128.4 245.89,128.4 245.89,617.9 163.97,617.9" fill="none" stroke="#5B5B5B" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="2.5 1.6"/>
+<polygon points="159.77,617.9 163.97,616.01 163.97,619.79" fill="#5B5B5B"/>
+<polyline points="152.27,584.4 152.27,606.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,610.4 150.38,606.2 154.16,606.2" fill="#3C3C3C"/>
+<polyline points="152.27,625.4 152.27,647.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,651.4 150.38,647.2 154.16,647.2" fill="#3C3C3C"/>
+<polyline points="152.27,673.4 152.27,695.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,699.4 150.38,695.2 154.16,695.2" fill="#3C3C3C"/>
+<polyline points="152.27,413.4 152.27,419.9 73.4,419.9 73.4,688.4 152.27,688.4 152.27,695.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,699.4 150.38,695.2 154.16,695.2" fill="#3C3C3C"/>
+<polyline points="152.27,714.4 152.27,736.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,740.4 150.38,736.2 154.16,736.2" fill="#3C3C3C"/>
+<polyline points="152.27,413.4 152.27,419.9 73.4,419.9 73.4,729.4 152.27,729.4 152.27,736.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,740.4 150.38,736.2 154.16,736.2" fill="#3C3C3C"/>
+<polyline points="152.27,755.4 152.27,777.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,781.4 150.38,777.2 154.16,777.2" fill="#3C3C3C"/>
+<polyline points="152.27,803.4 152.27,825.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,829.4 150.38,825.2 154.16,825.2" fill="#3C3C3C"/>
+<polyline points="152.27,851.4 152.27,873.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,877.4 150.38,873.2 154.16,873.2" fill="#3C3C3C"/>
+<polyline points="152.27,413.4 152.27,419.9 73.4,419.9 73.4,910.4 152.27,910.4 152.27,921.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,925.4 150.38,921.2 154.16,921.2" fill="#3C3C3C"/>
+<polyline points="152.27,899.4 152.27,921.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,925.4 150.38,921.2 154.16,921.2" fill="#3C3C3C"/>
+<polyline points="152.27,625.4 152.27,640.4 238.89,640.4 238.89,977.4 163.97,977.4" fill="none" stroke="#5B5B5B" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="2.5 1.6"/>
+<polygon points="159.77,977.4 163.97,975.51 163.97,979.29" fill="#5B5B5B"/>
+<polyline points="152.27,940.4 152.27,965.7" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,969.9 150.38,965.7 154.16,965.7" fill="#3C3C3C"/>
+<polyline points="99.96,296.4 99.96,315.9 4.4,315.9 4.4,951.4 47.4,951.4 47.4,962.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="47.4,966.4 45.51,962.2 49.29,962.2" fill="#3C3C3C"/>
+<polyline points="47.4,988.4 47.4,1003.4 82.53,1003.4 82.53,1018.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="82.53,1022.4 80.64,1018.2 84.42,1018.2" fill="#3C3C3C"/>
+<polyline points="152.27,984.9 152.27,1018.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="152.27,1022.4 150.38,1018.2 154.16,1018.2" fill="#3C3C3C"/>
+<polyline points="152.27,1044.4 152.27,1061.4 117.4,1061.4 117.4,1066.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,1070.4 115.51,1066.2 119.29,1066.2" fill="#3C3C3C"/>
+<polyline points="77.53,1044.4 77.53,1053.4 117.4,1053.4 117.4,1066.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,1070.4 115.51,1066.2 119.29,1066.2" fill="#3C3C3C"/>
+<polyline points="117.4,1085.4 117.4,1107.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,1111.4 115.51,1107.2 119.29,1107.2" fill="#3C3C3C"/>
+<polyline points="82.53,1044.4 82.53,1057.4 46.53,1057.4 46.53,1096.4 117.4,1096.4 117.4,1107.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,1111.4 115.51,1107.2 119.29,1107.2" fill="#3C3C3C"/>
+<polyline points="117.4,1126.4 117.4,1148.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,1152.4 115.51,1148.2 119.29,1148.2" fill="#3C3C3C"/>
+<polyline points="174.5,70.4 174.5,85.4 187.14,85.4 187.14,92.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="187.14,96.4 185.25,92.2 189.03,92.2" fill="#3C3C3C"/>
+<polyline points="117.4,1174.4 117.4,1196.2" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="117.4,1200.4 115.51,1196.2 119.29,1196.2" fill="#3C3C3C"/>
+<g data-node-id="x_embedder.proj" class="node">
+<rect x="150.49" y="48.4" width="48.01" height="22" rx="3" fill="#D3EBCB" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="174.5" y="62.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Conv2d</text>
+</g>
+<g data-node-id="t_embedder.mlp.0" class="node">
+<rect x="75.96" y="137.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="99.96" y="151.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="t_embedder.mlp.1" class="node">
+<rect x="75.96" y="185.4" width="48" height="22" rx="3" fill="#E6DCF3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="99.96" y="199.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">SiLU</text>
+</g>
+<g data-node-id="t_embedder.mlp.2" class="node">
+<rect x="75.96" y="233.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="99.96" y="247.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="y_embedder" class="node">
+<rect x="73.98" y="48.4" width="62.51" height="22" rx="3" fill="#F8DAE9" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="105.24" y="62.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Embedding</text>
+</g>
+<g data-node-id="blocks.0.norm1" class="node">
+<rect x="155.4" y="343.4" width="63.49" height="22" rx="3" fill="#FBE8BC" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="187.14" y="357.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">LayerNorm</text>
+</g>
+<g data-node-id="blocks.0.attn" class="node">
+<rect x="105.02" y="521.4" width="94.5" height="22" rx="3" fill="#F7CFC9" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="535.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">MultiheadAttention</text>
+</g>
+<g data-node-id="blocks.0.norm2" class="node">
+<rect x="120.53" y="651.4" width="63.49" height="22" rx="3" fill="#FBE8BC" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="665.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">LayerNorm</text>
+</g>
+<g data-node-id="blocks.0.mlp.0" class="node">
+<rect x="128.27" y="781.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="795.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="blocks.0.mlp.1" class="node">
+<rect x="128.27" y="829.4" width="48" height="22" rx="3" fill="#E6DCF3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="843.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">GELU</text>
+</g>
+<g data-node-id="blocks.0.mlp.2" class="node">
+<rect x="128.27" y="877.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="891.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="blocks.0.adaLN_modulation.0" class="node">
+<rect x="93.4" y="343.4" width="48" height="22" rx="3" fill="#E6DCF3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="117.4" y="357.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">SiLU</text>
+</g>
+<g data-node-id="blocks.0.adaLN_modulation.1" class="node">
+<rect x="128.27" y="391.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="405.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="final_layer.norm_final" class="node">
+<rect x="120.53" y="1022.4" width="63.49" height="22" rx="3" fill="#FBE8BC" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="152.27" y="1036.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">LayerNorm</text>
+</g>
+<g data-node-id="final_layer.linear" class="node">
+<rect x="93.4" y="1152.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="117.4" y="1166.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="final_layer.adaLN_modulation.0" class="node">
+<rect x="23.4" y="966.4" width="48" height="22" rx="3" fill="#E6DCF3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="47.4" y="980.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">SiLU</text>
+</g>
+<g data-node-id="final_layer.adaLN_modulation.1" class="node">
+<rect x="58.53" y="1022.4" width="48" height="22" rx="3" fill="#CFE0F3" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="82.53" y="1036.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Linear</text>
+</g>
+<g data-node-id="input:x" class="node">
+<rect x="161.5" y="4.4" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="174.5" y="16.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-family="'Times New Roman', Times, 'Liberation Serif', serif">x</text>
+</g>
+<g data-node-id="input:t" class="node">
+<rect x="39.48" y="4.4" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="52.48" y="16.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-family="'Times New Roman', Times, 'Liberation Serif', serif">t</text>
+</g>
+<g data-node-id="input:y" class="node">
+<rect x="92.24" y="4.4" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="105.24" y="16.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-family="'Times New Roman', Times, 'Liberation Serif', serif">y</text>
+</g>
+<g data-node-id="pos_embed" class="node">
+<rect x="212.5" y="50.4" width="58.99" height="18" rx="9" fill="#F8DAE9" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="242" y="62.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-family="'Times New Roman', Times, 'Liberation Serif', serif">pos_embed</text>
+</g>
+<g data-node-id="@add_1" class="node">
+<circle cx="187.14" cy="103.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="183.02,103.9 191.27,103.9" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="187.14,99.78 187.14,108.03" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="t_embedder@mul_1" class="node">
+<circle cx="52.48" cy="59.4" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="49.39,56.31 55.57,62.49" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="49.39,62.49 55.57,56.31" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="t_embedder@torch_cat_1" class="node">
+<circle cx="99.96" cy="103.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="99.96" y="106.73" font-size="8.1" text-anchor="middle" fill="#1A1A1A" font-weight="bold" font-family="'Times New Roman', Times, 'Liberation Serif', serif">C</text>
+</g>
+<g data-node-id="@add_2" class="node">
+<circle cx="99.96" cy="288.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="95.84,288.9 104.09,288.9" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="99.96,284.77 99.96,293.02" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_1" class="node">
+<circle cx="152.27" cy="446.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="149.18,443.81 155.36,449.99" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="149.18,449.99 155.36,443.81" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_1" class="node">
+<circle cx="152.27" cy="487.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="148.15,487.9 156.4,487.9" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="152.27,483.77 152.27,492.02" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_2" class="node">
+<circle cx="152.27" cy="576.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="149.18,573.81 155.36,579.99" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="149.18,579.99 155.36,573.81" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_2" class="node">
+<circle cx="152.27" cy="617.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="148.15,617.9 156.4,617.9" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="152.27,613.77 152.27,622.02" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_3" class="node">
+<circle cx="152.27" cy="706.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="149.18,703.81 155.36,709.99" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="149.18,709.99 155.36,703.81" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_3" class="node">
+<circle cx="152.27" cy="747.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="148.15,747.9 156.4,747.9" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="152.27,743.77 152.27,752.02" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_4" class="node">
+<circle cx="152.27" cy="932.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="149.18,929.81 155.36,935.99" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="149.18,935.99 155.36,929.81" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_4" class="node">
+<circle cx="152.27" cy="977.4" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="148.15,977.4 156.4,977.4" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="152.27,973.27 152.27,981.52" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="final_layer@mul_1" class="node">
+<circle cx="117.4" cy="1077.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="114.31,1074.81 120.49,1080.99" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="114.31,1080.99 120.49,1074.81" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="final_layer@add_1" class="node">
+<circle cx="117.4" cy="1118.9" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="113.27,1118.9 121.52,1118.9" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="117.4,1114.78 117.4,1123.03" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="output" class="node">
+<rect x="95.9" y="1200.4" width="43" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="117.4" y="1212.55" font-size="9" text-anchor="middle" fill="#1A1A1A" font-family="'Times New Roman', Times, 'Liberation Serif', serif">Output</text>
+</g>
+</svg>

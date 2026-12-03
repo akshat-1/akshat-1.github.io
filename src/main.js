@@ -92,7 +92,8 @@ function renderContent() {
         const demo = project.demoVideo;
         const card = `<${tagName} class="project-card${project.link ? ' project-card-link' : ''}${demo ? ' has-demo' : ' reveal'}" data-project-scene="${escapeHtml(project.scene)}" ${linkAttributes}><div class="project-card-top"><span>${escapeHtml(project.number)}</span><span>${escapeHtml(project.type)}</span></div><div class="project-card-body"><h3>${escapeHtml(project.title)}</h3><p>${escapeHtml(project.description)}</p><div class="project-result">${escapeHtml(project.result)}</div><div class="tag-row">${project.tags.map((tag) => `<span>${escapeHtml(tag)}</span>`).join('')}</div></div></${tagName}>`;
         // the demo button sits beside the card link (a button may not be nested inside a link)
-        return demo ? `<div class="project-card-wrap reveal">${card}<button class="project-demo-btn" type="button" data-demo-video="${escapeHtml(demo)}" data-demo-title="${escapeHtml(project.title)}" aria-label="Play the ${escapeHtml(project.title)} demo video">▶ Demo</button></div>` : card;
+        const report = project.liveReport ? `<a class="project-demo-btn" href="${escapeHtml(project.liveReport)}" target="_blank" rel="noreferrer" aria-label="Open a live ${escapeHtml(project.title)} report">Live report ↗</a>` : '';
+        return demo ? `<div class="project-card-wrap reveal">${card}<div class="project-card-actions">${report}<button class="project-demo-btn" type="button" data-demo-video="${escapeHtml(demo)}" data-demo-title="${escapeHtml(project.title)}" aria-label="Play the ${escapeHtml(project.title)} demo video">▶ Demo</button></div></div>` : card;
     }).join('');
     setupDemoVideos();
 

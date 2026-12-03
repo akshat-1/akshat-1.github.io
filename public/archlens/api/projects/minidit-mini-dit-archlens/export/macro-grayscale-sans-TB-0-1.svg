@@ -1,0 +1,263 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="571.69pt" height="767.7pt" viewBox="0 0 571.69 767.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<title>MiniDiT</title>
+<defs>
+<pattern id="hatch-back" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1,5 l2,2 M0,0 l6,6 M5,-1 l2,2" stroke="#555" stroke-width="0.4" fill="none"/></pattern>
+<pattern id="hatch-diag" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M-1,1 l2,-2 M0,6 l6,-6 M5,7 l2,-2" stroke="#555" stroke-width="0.4" fill="none"/></pattern>
+<pattern id="hatch-horiz" patternUnits="userSpaceOnUse" width="6" height="6"><path d="M0,3 h6" stroke="#555" stroke-width="0.4" fill="none"/></pattern>
+</defs>
+<polyline points="210.76,379.35 398.46,4.35" fill="none" stroke="#8A8A8A" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<polyline points="210.76,401.35 398.46,763.35" fill="none" stroke="#8A8A8A" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<rect x="398.46" y="4.35" width="168.88" height="759" rx="5" fill="#FFFFFF" stroke="#8A8A8A" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="404.46" y="15.35" font-size="8.1" text-anchor="start" fill="#555555" font-weight="bold">DiTBlock (one of ×4)</text>
+<polyline points="434.83,45.35 434.83,67.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="434.83,71.35 432.94,67.15 436.72,67.15" fill="#000000"/>
+<text x="437.83" y="58.35" font-size="6.75" text-anchor="start" fill="#000000">2×32</text>
+<polyline points="434.83,93.35 434.83,104.35 470.2,104.35 470.2,115.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,119.35 468.31,115.15 472.09,115.15" fill="#000000"/>
+<text x="473.2" y="111.85" font-size="6.75" text-anchor="start" fill="#000000">2×32</text>
+<polyline points="510.58,45.35 510.58,62.35 505.58,62.35 505.58,67.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="505.58,71.35 503.69,67.15 507.47,67.15" fill="#000000"/>
+<text x="508.58" y="66.85" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="505.58,93.35 505.58,108.35 550.34,108.35 550.34,164.1 470.2,164.1 470.2,164.42" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,167.35 468.89,164.42 471.52,164.42" fill="#000000"/>
+<text x="473.2" y="165.72" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="455.8,141.35 455.8,144.6 470.2,144.6 470.2,163.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,167.35 468.31,163.15 472.09,163.15" fill="#000000"/>
+<text x="473.2" y="155.97" font-size="6.75" text-anchor="start" fill="#000000">2×192</text>
+<polyline points="470.2,182.35 470.2,204.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,208.35 468.31,204.15 472.09,204.15" fill="#000000"/>
+<polyline points="470.2,141.35 470.2,147.85 408.46,147.85 408.46,197.35 470.2,197.35 470.2,204.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,208.35 468.31,204.15 472.09,204.15" fill="#000000"/>
+<text x="473.2" y="202.85" font-size="6.75" text-anchor="start" fill="#000000">2×192</text>
+<polyline points="470.2,223.35 470.2,245.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,249.35 468.31,245.15 472.09,245.15" fill="#000000"/>
+<text x="473.2" y="236.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="470.2,141.35 470.2,147.85 408.46,147.85 408.46,282.35 470.2,282.35 470.2,293.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,297.35 468.31,293.15 472.09,293.15" fill="#000000"/>
+<text x="473.2" y="289.85" font-size="6.75" text-anchor="start" fill="#000000">2×192</text>
+<polyline points="470.2,271.35 470.2,293.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,297.35 468.31,293.15 472.09,293.15" fill="#000000"/>
+<text x="473.2" y="284.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="505.58,45.35 505.58,58.35 557.34,58.35 557.34,345.85 481.9,345.85" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="2.5 1.6"/>
+<polygon points="477.7,345.85 481.9,343.96 481.9,347.74" fill="#000000"/>
+<polyline points="470.2,312.35 470.2,334.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,338.35 468.31,334.15 472.09,334.15" fill="#000000"/>
+<polyline points="470.2,353.35 470.2,375.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,379.35 468.31,375.15 472.09,375.15" fill="#000000"/>
+<text x="473.2" y="366.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="470.2,401.35 470.2,423.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,427.35 468.31,423.15 472.09,423.15" fill="#000000"/>
+<text x="473.2" y="414.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="470.2,141.35 470.2,147.85 408.46,147.85 408.46,416.35 470.2,416.35 470.2,423.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,427.35 468.31,423.15 472.09,423.15" fill="#000000"/>
+<text x="473.2" y="421.85" font-size="6.75" text-anchor="start" fill="#000000">2×192</text>
+<polyline points="470.2,442.35 470.2,464.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,468.35 468.31,464.15 472.09,464.15" fill="#000000"/>
+<polyline points="470.2,141.35 470.2,147.85 408.46,147.85 408.46,457.35 470.2,457.35 470.2,464.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,468.35 468.31,464.15 472.09,464.15" fill="#000000"/>
+<text x="473.2" y="462.85" font-size="6.75" text-anchor="start" fill="#000000">2×192</text>
+<polyline points="470.2,483.35 470.2,505.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,509.35 468.31,505.15 472.09,505.15" fill="#000000"/>
+<text x="473.2" y="496.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="470.2,531.35 470.2,553.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,557.35 468.31,553.15 472.09,553.15" fill="#000000"/>
+<text x="473.2" y="544.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×128</text>
+<polyline points="470.2,579.35 470.2,601.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,605.35 468.31,601.15 472.09,601.15" fill="#000000"/>
+<text x="473.2" y="592.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×128</text>
+<polyline points="470.2,141.35 470.2,147.85 408.46,147.85 408.46,638.35 470.2,638.35 470.2,649.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,653.35 468.31,649.15 472.09,649.15" fill="#000000"/>
+<text x="473.2" y="645.85" font-size="6.75" text-anchor="start" fill="#000000">2×192</text>
+<polyline points="470.2,627.35 470.2,649.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,653.35 468.31,649.15 472.09,649.15" fill="#000000"/>
+<text x="473.2" y="640.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="470.2,353.35 470.2,368.35 514.96,368.35 514.96,701.85 481.9,701.85" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="2.5 1.6"/>
+<polygon points="477.7,701.85 481.9,699.96 481.9,703.74" fill="#000000"/>
+<polyline points="470.2,668.35 470.2,690.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,694.35 468.31,690.15 472.09,690.15" fill="#000000"/>
+<polyline points="470.2,709.35 470.2,731.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="470.2,735.35 468.31,731.15 472.09,731.15" fill="#000000"/>
+<text x="473.2" y="722.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<g data-node-id="blocks.0.norm1" class="node">
+<rect x="472.83" y="71.35" width="65.51" height="22" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/>
+<text x="505.58" y="85.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">LayerNorm</text>
+</g>
+<g data-node-id="blocks.0.attn" class="node">
+<rect x="420.46" y="249.35" width="99.5" height="22" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<rect x="420.46" y="249.35" width="99.5" height="22" rx="3" fill="url(#hatch-diag)" stroke="none"/>
+<rect x="426.46" y="254.77" width="87.5" height="11.16" rx="2" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="470.21" y="263.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">MultiheadAttention</text>
+</g>
+<g data-node-id="blocks.0.norm2" class="node">
+<rect x="437.45" y="379.35" width="65.51" height="22" rx="3" fill="#E6E6E6" stroke="#000000" stroke-width="0.8"/>
+<text x="470.21" y="393.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">LayerNorm</text>
+</g>
+<g data-node-id="blocks.0.mlp.0" class="node">
+<rect x="446.21" y="509.35" width="48" height="22" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<rect x="446.21" y="509.35" width="48" height="22" rx="3" fill="url(#hatch-horiz)" stroke="none"/>
+<rect x="453.7" y="514.77" width="33.01" height="11.16" rx="2" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="470.21" y="523.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">Linear</text>
+</g>
+<g data-node-id="blocks.0.mlp.1" class="node">
+<rect x="446.21" y="557.35" width="48" height="22" rx="3" fill="#F4F4F4" stroke="#000000" stroke-width="0.8"/>
+<text x="470.21" y="571.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">GELU</text>
+</g>
+<g data-node-id="blocks.0.mlp.2" class="node">
+<rect x="446.21" y="605.35" width="48" height="22" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<rect x="446.21" y="605.35" width="48" height="22" rx="3" fill="url(#hatch-horiz)" stroke="none"/>
+<rect x="453.7" y="610.77" width="33.01" height="11.16" rx="2" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="470.21" y="619.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">Linear</text>
+</g>
+<g data-node-id="blocks.0.adaLN_modulation.0" class="node">
+<rect x="410.83" y="71.35" width="48" height="22" rx="3" fill="#F4F4F4" stroke="#000000" stroke-width="0.8"/>
+<text x="434.83" y="85.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">SiLU</text>
+</g>
+<g data-node-id="blocks.0.adaLN_modulation.1" class="node">
+<rect x="446.21" y="119.35" width="48" height="22" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<rect x="446.21" y="119.35" width="48" height="22" rx="3" fill="url(#hatch-horiz)" stroke="none"/>
+<rect x="453.7" y="124.77" width="33.01" height="11.16" rx="2" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="470.21" y="133.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">Linear</text>
+</g>
+<g data-node-id="blocks.0@mul_1" class="node">
+<circle cx="470.21" cy="174.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="467.11,171.76 473.3,177.94" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="467.11,177.94 473.3,171.76" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_1" class="node">
+<circle cx="470.21" cy="215.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="466.08,215.85 474.33,215.85" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="470.21,211.72 470.21,219.97" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_2" class="node">
+<circle cx="470.21" cy="304.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="467.11,301.76 473.3,307.94" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="467.11,307.94 473.3,301.76" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_2" class="node">
+<circle cx="470.21" cy="345.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="466.08,345.85 474.33,345.85" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="470.21,341.73 470.21,349.98" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_3" class="node">
+<circle cx="470.21" cy="434.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="467.11,431.76 473.3,437.94" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="467.11,437.94 473.3,431.76" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_3" class="node">
+<circle cx="470.21" cy="475.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="466.08,475.85 474.33,475.85" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="470.21,471.73 470.21,479.98" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@mul_4" class="node">
+<circle cx="470.21" cy="660.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="467.11,657.76 473.3,663.94" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="467.11,663.94 473.3,657.76" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="blocks.0@add_4" class="node">
+<circle cx="470.21" cy="701.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="466.08,701.85 474.33,701.85" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="470.21,697.73 470.21,705.98" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="@in1" class="node">
+<rect x="418.57" y="27.35" width="32.51" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="434.83" y="39.5" font-size="9" text-anchor="middle" fill="#000000">in 1</text>
+</g>
+<g data-node-id="@in2" class="node">
+<rect x="489.33" y="27.35" width="32.51" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="505.58" y="39.5" font-size="9" text-anchor="middle" fill="#000000">in 2</text>
+</g>
+<g data-node-id="@out" class="node">
+<rect x="454.95" y="735.35" width="30.51" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="470.21" y="747.5" font-size="9" text-anchor="middle" fill="#000000">out</text>
+</g>
+<polyline points="40.66,264.35 40.66,286.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="40.66,290.35 38.77,286.15 42.55,286.15" fill="#000000"/>
+<text x="43.66" y="277.35" font-size="6.75" text-anchor="start" fill="#000000">2×3×16×16</text>
+<polyline points="40.66,312.35 40.66,319.35 161.44,319.35 161.44,334.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="161.44,338.35 159.55,334.15 163.33,334.15" fill="#000000"/>
+<text x="164.44" y="328.85" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="123.43,310.35 123.43,323.35 161.44,323.35 161.44,334.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="161.44,338.35 159.55,334.15 163.33,334.15" fill="#000000"/>
+<polyline points="220.7,264.35 220.7,286.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="220.7,290.35 218.81,286.15 222.59,286.15" fill="#000000"/>
+<text x="223.7" y="277.35" font-size="6.75" text-anchor="start" fill="#000000">2</text>
+<polyline points="318.97,264.35 318.97,286.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="318.97,290.35 317.08,286.15 320.86,286.15" fill="#000000"/>
+<text x="321.97" y="277.35" font-size="6.75" text-anchor="start" fill="#000000">2</text>
+<polyline points="220.7,312.35 220.7,327.35 190.44,327.35 190.44,334.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="190.44,338.35 188.55,334.15 192.33,334.15" fill="#000000"/>
+<text x="193.44" y="332.85" font-size="6.75" text-anchor="start" fill="#000000">2×32</text>
+<polyline points="318.97,312.35 318.97,331.35 190.44,331.35 190.44,334.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="190.44,338.35 188.55,334.15 192.33,334.15" fill="#000000"/>
+<text x="193.44" y="334.85" font-size="6.75" text-anchor="start" fill="#000000">2×32</text>
+<polyline points="190.44,353.35 190.44,366.35 180.94,366.35 180.94,375.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="180.94,379.35 179.05,375.15 182.83,375.15" fill="#000000"/>
+<text x="183.94" y="372.85" font-size="6.75" text-anchor="start" fill="#000000">2×32</text>
+<polyline points="161.44,353.35 161.44,362.35 170.94,362.35 170.94,375.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="170.94,379.35 169.05,375.15 172.83,375.15" fill="#000000"/>
+<text x="173.94" y="370.85" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="190.44,353.35 190.44,370.35 222.76,370.35 222.76,416.35 180.94,416.35 180.94,423.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="180.94,427.35 179.05,423.15 182.83,423.15" fill="#000000"/>
+<text x="183.94" y="421.85" font-size="6.75" text-anchor="start" fill="#000000">2×32</text>
+<polyline points="175.94,401.35 175.94,412.35 170.94,412.35 170.94,423.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="170.94,427.35 169.05,423.15 172.83,423.15" fill="#000000"/>
+<text x="173.94" y="419.85" font-size="6.75" text-anchor="start" fill="#000000">2×16×32</text>
+<polyline points="175.94,449.35 175.94,471.15" fill="none" stroke="#000000" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="175.94,475.35 174.05,471.15 177.83,471.15" fill="#000000"/>
+<text x="178.94" y="462.35" font-size="6.75" text-anchor="start" fill="#000000">2×16×48</text>
+<g data-node-id="x_embedder" class="node">
+<rect x="4.4" y="290.35" width="72.51" height="22" rx="3" fill="#D9D9D9" stroke="#000000" stroke-width="0.8"/>
+<text x="40.66" y="304.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">PatchEmbed</text>
+</g>
+<g data-node-id="t_embedder" class="node">
+<rect x="169.94" y="290.35" width="101.52" height="22" rx="3" fill="#D9D9D9" stroke="#000000" stroke-width="0.8"/>
+<text x="220.7" y="304.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">TimestepEmbedder</text>
+</g>
+<g data-node-id="y_embedder" class="node">
+<rect x="285.46" y="290.35" width="67" height="22" rx="3" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<rect x="285.46" y="290.35" width="67" height="22" rx="3" fill="url(#hatch-back)" stroke="none"/>
+<rect x="291.46" y="295.77" width="55.01" height="11.16" rx="2" fill="#FFFFFF" stroke="none" stroke-width="0"/>
+<text x="318.96" y="304.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">Embedding</text>
+</g>
+<g data-node-id="blocks.0" class="node">
+<rect x="145.51" y="374.95" width="69.64" height="22" rx="3" fill="#D9D9D9" stroke="#000000" stroke-width="0.64"/>
+<rect x="143.31" y="377.15" width="69.64" height="22" rx="3" fill="#D9D9D9" stroke="#000000" stroke-width="0.64"/>
+<rect x="141.11" y="379.35" width="69.64" height="22" rx="3" fill="#D9D9D9" stroke="#000000" stroke-width="0.8"/>
+<text x="175.94" y="393.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">DiTBlock ×4</text>
+</g>
+<g data-node-id="final_layer" class="node">
+<rect x="144.43" y="427.35" width="63.02" height="22" rx="3" fill="#D9D9D9" stroke="#000000" stroke-width="0.8"/>
+<text x="175.94" y="441.5" font-size="9" text-anchor="middle" fill="#000000" font-weight="bold">FinalLayer</text>
+</g>
+<g data-node-id="input:x" class="node">
+<rect x="27.66" y="246.35" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="40.66" y="258.5" font-size="9" text-anchor="middle" fill="#000000">x</text>
+</g>
+<g data-node-id="input:t" class="node">
+<rect x="207.7" y="246.35" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="220.7" y="258.5" font-size="9" text-anchor="middle" fill="#000000">t</text>
+</g>
+<g data-node-id="input:y" class="node">
+<rect x="305.96" y="246.35" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="318.96" y="258.5" font-size="9" text-anchor="middle" fill="#000000">y</text>
+</g>
+<g data-node-id="pos_embed" class="node">
+<rect x="90.91" y="292.35" width="65.03" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="123.43" y="304.5" font-size="9" text-anchor="middle" fill="#000000">pos_embed</text>
+</g>
+<g data-node-id="@add_1" class="node">
+<circle cx="161.44" cy="345.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="157.31,345.85 165.56,345.85" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="161.44,341.73 161.44,349.98" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="@add_2" class="node">
+<circle cx="190.44" cy="345.85" r="7.5" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<polyline points="186.31,345.85 194.56,345.85" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="190.44,341.73 190.44,349.98" fill="none" stroke="#000000" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="output" class="node">
+<rect x="153.43" y="475.35" width="45.02" height="18" rx="9" fill="#FFFFFF" stroke="#000000" stroke-width="0.8"/>
+<text x="175.94" y="487.5" font-size="9" text-anchor="middle" fill="#000000">Output</text>
+</g>
+</svg>
