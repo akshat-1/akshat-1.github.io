@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Captions Free · live report</title>
+<style>
+:root { --bg:#070a12; --soft:#0c1120; --line:#1c2540; --ink:#e6ecf8; --mute:#8b97b3; --acc:#5b8cff; }
+* { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }
+main { max-width:1000px; margin:0 auto; padding:48px 22px 80px }
+h1 { font-size:2.2rem; margin:0 0 6px } h2 { margin:44px 0 12px; font-size:1.25rem }
+.sub { color:var(--mute); margin:0 0 18px } a { color:var(--acc) }
+.links a { display:inline-block; margin:4px 8px 4px 0; padding:7px 14px; border:1px solid var(--line); border-radius:999px; text-decoration:none; background:var(--soft) }
+table { width:100%; border-collapse:collapse; background:var(--soft); border:1px solid var(--line); border-radius:12px; overflow:hidden; font-size:.93rem }
+th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top } th { color:var(--mute); font-weight:600 }
+tr:last-child td { border-bottom:0 }
+.note { color:var(--mute); font-size:.88rem; margin-top:8px }
+video { width:100%; border-radius:12px; border:1px solid var(--line); background:#000 }
+.transcript { background:var(--soft); border:1px solid var(--line); border-radius:12px; padding:8px 14px }
+.line { display:grid; grid-template-columns:52px 96px 1fr; gap:10px; padding:9px 0; border-bottom:1px solid var(--line) } .line:last-child { border-bottom:0 }
+.t { color:var(--mute); font-variant-numeric:tabular-nums } .chip { justify-self:start; height:fit-content; padding:1px 8px; border-radius:6px; font-size:.8rem; font-weight:700; color:#fff }
+@media (max-width:640px) { .line { grid-template-columns:44px 1fr } .txt { grid-column:1/-1 } table { font-size:.85rem } }
+</style></head><body><main>
+<h1>Live Captions Free</h1>
+<p class="sub">Real-time captions that say <b>who</b> is speaking, for any app, call, stream or file — running entirely on your own computer (Linux, Windows, macOS).</p>
+<div class="links"><a href="https://github.com/akshat-1/Live-Captions-Free" target="_blank" rel="noreferrer">GitHub ↗</a><a href="https://github.com/akshat-1/Live-Captions-Free/blob/main/docs/results.md" target="_blank" rel="noreferrer">Full results ↗</a><a href="https://github.com/akshat-1/Live-Captions-Free/blob/main/ARCHITECTURE.md" target="_blank" rel="noreferrer">Architecture ↗</a></div>
+
+<h2>Demo run</h2>
+<video controls preload="none" poster="./poster.jpg" src="../assets/live-captions-demo.mp4"></video>
+<p class="note">A scripted tour on KDE Plasma (recorded live): a 4-person meeting from the AMI corpus (CC BY 4.0), names typed in by the user, transcript panel, then German and Spanish LibriVox readings (public domain). Reproduce with <code>scripts/demo.py</code>.</p>
+
+<h2>Transcript of that run</h2>
+<div class="transcript"><div class="line"><span class="t">00:00</span><span class="chip" style="background:#3b82f6">Alex</span><span class="txt">Okay I&#x27;m not gonna ask you to guess. I&#x27;m gonna tell you that&#x27;s supposed to be a tiger And I see them as majestic And Independent And Proud No, who would like to go next? me</span></div>
+<div class="line"><span class="t">00:39</span><span class="chip" style="background:#f59e0b">Sam</span><span class="txt">Where did this come from</span></div>
+<div class="line"><span class="t">00:41</span><span class="chip" style="background:#3b82f6">Alex</span><span class="txt">The</span></div>
+<div class="line"><span class="t">00:41</span><span class="chip" style="background:#f59e0b">Sam</span><span class="txt">Europe Uh, maybe you can guess what I&#x27;m trying to make</span></div>
+<div class="line"><span class="t">00:59</span><span class="chip" style="background:#3b82f6">Alex</span><span class="txt">A kind of dog</span></div>
+<div class="line"><span class="t">01:06</span><span class="chip" style="background:#f59e0b">Sam</span><span class="txt">It&#x27;s actually setting</span></div>
+<div class="line"><span class="t">01:12</span><span class="chip" style="background:#a855f7">Speaker 3</span><span class="txt">im düsteren Auge keine Träne. Sie sitzen am Webstuhl und fletschen die Zähne. Deutschland. Wir weben dein Leichentuch. Wir weben hinein den dreifachen Flug. Wir weben, wir weben.</span></div>
+<div class="line"><span class="t">01:30</span><span class="chip" style="background:#ef4444">Speaker 4</span><span class="txt">Estaba una zorra con mucha hambre y al ver colgando de una parra unos deliciosos pasimos de u Quiso atraparlos con su boca</span></div></div>
+<p class="note">Exported by the app (<code>lcf-ctl export</code>), unedited — including its mistakes (“Flug” for “Fluch”, “pasimos” for “racimos”). “Alex” and “Sam” were named by the user; Speakers 3 and 4 are the German and Spanish readers.</p>
+
+<h2>Speed and resources</h2><table><thead><tr><th>Measure</th><th>Result</th><th>Target</th></tr></thead><tbody><tr><td>“Speaking…” marker after speech starts (p95)</td><td><b>0.46 s</b></td><td>≤ 0.5 s</td></tr><tr><td>First live words after a turn starts</td><td>median 0.95 s · p95 1.58 s</td><td>—</td></tr><tr><td>Speaker-labelled line after a word ends (p95)</td><td><b>1.47 s</b> GPU · 1.64 s CPU (16-core Xeon)</td><td>≤ 1.8 s</td></tr><tr><td>Engine lag, 20-minute live session (p95)</td><td>105 ms</td><td>< 300 ms</td></tr><tr><td>Peak GPU memory (speech + speaker models)</td><td><b>2.9 GB</b></td><td>≤ 4.2 GB</td></tr><tr><td>Switching to another app / feed</td><td>0.04 s</td><td>< 1 s</td></tr></tbody></table>
+<p class="note">RTX 3050 Laptop (6 GB), real-time replay of AMI meeting audio.</p>
+
+<h2>Accuracy</h2><table><thead><tr><th>Measure</th><th>Result</th><th>Notes</th></tr></thead><tbody><tr><td>Word error rate, LibriSpeech test-clean / test-other</td><td><b>2.62 %</b> / <b>5.92 %</b></td><td>public test sets, 105k words; streaming 160 ms chunks, CPU INT8 model, Whisper normaliser</td></tr><tr><td>Words given the right speaker (AMI meetings, 16 test meetings)</td><td><b>93.7 %</b></td><td>4 speakers each</td></tr><tr><td>Captions produced from 6 min of silence and music</td><td><b>0 words</b></td><td>no hallucinated text</td></tr><tr><td>Named people recognised in later meetings (AMI)</td><td>5 of 7 · <b>0 wrong names</b> · 0 of 8 strangers named</td><td>median 5.4 s of clean speech before the name appears</td></tr><tr><td>Echo guard (mic without headphones)</td><td>100 % of echo muted · 0 % of other speech muted</td><td>12–16 % of your frames muted while talking over the call</td></tr></tbody></table>
+<p class="note">LibriSpeech WER measured in GitHub Actions (re-runnable workflow); the other rows by the gates in <code>lcf/bench/</code>.</p>
+
+<h2>Switching caption language</h2><table><thead><tr><th>Switch</th><th>Keep models loaded (default)</th><th>Unload (least memory)</th></tr></thead><tbody><tr><td>English → German, first time</td><td>2.4 s, in the background</td><td>2.4 s, then English is freed</td></tr><tr><td>Back to English</td><td><b>instant</b></td><td>1.2 s (reloads)</td></tr><tr><td>To a preloaded language</td><td><b>instant</b></td><td><b>instant</b></td></tr></tbody></table>
+<p class="note">7 languages: English, Deutsch, Español, Français, Русский, 한국어, 中文. Models of languages used before stay loaded (configurable); preloaded languages switch instantly.</p>
+
+<h2>How it works</h2>
+<p>Audio from one app only (PipeWire / WASAPI process loopback / ScreenCaptureKit) → a voice detector → NVIDIA Nemotron streaming speech-to-text and Streaming Sortformer speaker diarization <b>in parallel</b> → fusion gives each word its speaker → a click-through caption bar and browser extension over WebSocket. All models run on ONNX Runtime; nothing leaves the machine.</p>
+</main></body></html>

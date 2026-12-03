@@ -100,13 +100,15 @@ export const portfolio = {
     projects: [
         {
             number: '01',
-            title: 'Latent Diffusion Model',
-            type: 'Generative AI · from scratch',
-            result: 'Prompt-conditioned image generation',
-            description: 'Built an LDM in PyTorch with a UNet noise predictor, VAE latent representation, CLIP text alignment, and cross-attention for controlled generation.',
-            tags: ['PyTorch', 'UNet', 'VAE', 'CLIP', 'Hugging Face'],
-            scene: 'diffusion',
-            link: 'https://github.com/akshat-1/Latent-Diffusion-PyTorch'
+            title: 'Live Captions Free',
+            type: 'Speech AI · real-time systems',
+            result: 'Who said what, live and fully offline',
+            description: 'Built a local real-time captioning system that labels who is speaking: streaming speech-to-text and speaker diarization in parallel, word-to-speaker fusion, voice fingerprints to name people across sessions, an echo guard, and a click-through caption bar on Linux, Windows and macOS.',
+            tags: ['ONNX Runtime', 'Streaming ASR', 'Diarization', 'PipeWire / WASAPI', 'PySide6'],
+            scene: 'captions',
+            link: 'https://github.com/akshat-1/Live-Captions-Free',
+            demoVideo: './assets/live-captions-demo.mp4',
+            liveReport: './live-captions/'
         },
         {
             number: '02',
@@ -122,12 +124,13 @@ export const portfolio = {
         },
         {
             number: '03',
-            title: 'Autonomous Vessel PID',
-            type: 'Marine robotics · ROS2',
-            result: 'Real-time position tracking',
-            description: 'Implemented a PID closed-loop controller with UWB sensing, vessel maneuvering equations, and mass/inertial matrices for stable motion prediction.',
-            tags: ['ROS2', 'PID', 'UWB', 'Optimal control'],
-            scene: 'vessel'
+            title: 'Latent Diffusion Model',
+            type: 'Generative AI · from scratch',
+            result: 'Prompt-conditioned image generation',
+            description: 'Built an LDM in PyTorch with a UNet noise predictor, VAE latent representation, CLIP text alignment, and cross-attention for controlled generation.',
+            tags: ['PyTorch', 'UNet', 'VAE', 'CLIP', 'Hugging Face'],
+            scene: 'diffusion',
+            link: 'https://github.com/akshat-1/Latent-Diffusion-PyTorch'
         },
         {
             number: '04',
