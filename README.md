@@ -68,7 +68,7 @@ To run the refresh immediately, open the repository's **Actions** tab, select **
 ## Content and assets
 
 - Portfolio copy is in `src/data/portfolio.js`.
-- The resume download is `public/Akshat_Porwal_Resume.pdf`.
+- The master resume download is `public/Akshat_Porwal_Resume.pdf` (labelled "Master resume" on the site).
 - The profile photo is `public/assets/profile-photo.png` and the IIT Madras logo is `public/assets/iitm-logo.png`.
 - Professional-experience cards open `experience.html` in a new tab with context-specific case-file content and an embedded view-only certificate. Browser PDF viewers and operating systems cannot technically prevent screenshots, but download/print controls are omitted and right-click is blocked inside the certificate frame.
 - The oscillator simulation lives on its own page, `simulation.html`, linked from the **Simulation lab** button in the header.
