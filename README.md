@@ -1,5 +1,6 @@
 # Akshat Porwal — Portfolio
 
+
 An interactive, dark-themed portfolio for Akshat Porwal, focused on AI, robotics, computer vision, security automation, and systems engineering.
 
 The site is a static Vite application designed for GitHub Pages. It includes procedural Three.js scenes after each major section plus two technical browser-native labs. The source entrypoint also contains a branch-root fallback: if GitHub Pages is still configured for `main`/root instead of GitHub Actions, it can load the stylesheet, vendored Three.js runtime, profile asset, and resume without the Vite bundle.
