@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diffusion ship planner lecture</title>
-<meta name="claude:search" content="An illustrated lecture that teaches, with full mathematics, how a diffusion-model trajectory planner for ships works: data representation, transformer scene encoder, DiT denoiser with adaLN-Zero (with an architecture diagram and per-module parameter table), variance-preserving cosine noise schedule, x0-prediction training loss and DPM-Solver++ sampling. An interactive chart steps through the six denoising calls on a real coastal scene, with and without land guidance. Like a course handout or annotated paper walkthrough.">
+<meta name="claude:search" content="An illustrated lecture that teaches, with full mathematics, how a diffusion-model trajectory planner for ships works: data representation, transformer scene encoder, mid-training on synthetic teacher detours, reward-weighted RL fine-tuning, DiT denoiser with adaLN-Zero (with an architecture diagram and per-module parameter table), variance-preserving cosine noise schedule, x0-prediction training loss and DPM-Solver++ sampling. An interactive chart steps through the six denoising calls on a real coastal scene, with and without land guidance. Like a course handout or annotated paper walkthrough.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -79,6 +79,27 @@ figcaption{font-size:14px;color:var(--mute);margin-top:8px}
 .archlens img{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--rule);border-radius:6px;padding:10px}
 table.arch tr.tot td{border-top:2px solid var(--ink);font-weight:600}
 .subrow{padding-left:1.2em;display:inline-block;color:var(--mute)}
+.stagebar{list-style:none;padding:0;margin:22px 0 28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.stagebar li{background:var(--panel);padding:14px 16px;border-top:4px solid var(--rule);max-width:none}
+.stagebar li.on{border-top-color:var(--red)}
+.stagebar b{display:block;font-family:"Source Serif 4",Georgia,serif;font-size:19px;margin-bottom:4px}
+.stagebar span{font-size:15px;color:var(--mute)}
+@media(max-width:760px){.stagebar{grid-template-columns:minmax(0,1fr)}}
+.mix{display:flex;gap:2px;margin:12px 0 8px;font-size:14px}
+.mix div{padding:10px 12px;color:#fff}
+.mix b{display:block}.mix span{opacity:.9}
+.mix .syn{background:var(--red)}.mix .real{background:var(--sea)}
+.res{display:grid;gap:10px;margin:16px 0 6px;max-width:900px}
+.rrow{display:grid;grid-template-columns:11.5em minmax(0,1fr);gap:12px;align-items:center}
+.rrow>span{font-size:15px}.rrow small{display:block;color:var(--mute);font-size:13px}
+.rb{display:grid;gap:3px}
+.rb div{display:flex;align-items:center;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.rb i{display:block;height:14px;border-radius:0 4px 4px 0}
+.rb .g{background:var(--plan)}.rb .u{background:var(--red);opacity:.75}
+.legend{font-size:14px;color:var(--mute);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.legend .g{background:var(--plan)}.legend .u{background:var(--red);opacity:.75}
+@media(max-width:600px){.rrow{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3.8em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -108,7 +129,7 @@ table.arch tr.tot td{border-top:2px solid var(--ink);font-weight:600}
 </header>
 
 <nav class="nav" aria-label="Sections"><div class="scroll">
-<a href="#setup">Problem</a><a href="#architecture">Architecture</a><a href="#data">Data</a><a href="#encoder">Encoder</a><a href="#decoder">Decoder</a><a href="#forward">Noise process</a><a href="#training">Training</a><a href="#sampling">DPM-Solver++</a><a href="#guidance">Guidance</a><a href="#inference">Inference</a><a href="#stages">Stages</a><a href="#shapes">Shapes</a><a href="#exercises">Exercises</a>
+<a href="#setup">Problem</a><a href="#architecture">Architecture</a><a href="#data">Data</a><a href="#encoder">Encoder</a><a href="#decoder">Decoder</a><a href="#forward">Noise process</a><a href="#training">Training</a><a href="#sampling">DPM-Solver++</a><a href="#guidance">Guidance</a><a href="#inference">Inference</a><a href="#stages">Mid-training &amp; RL</a><a href="#shapes">Shapes</a><a href="#exercises">Exercises</a>
 </div></nav>
 
 <main>
@@ -392,14 +413,74 @@ h&\leftarrow h+\alpha_4\odot\mathrm{MLP}(\mathrm{mod}(h;\beta_4,\gamma_4))
 </div></section>
 
 <section id="stages" class="band"><div class="wrap">
-<h2>Later stages change the targets, never the diffusion maths</h2>
-<div class="scroll"><table class="stack">
-<thead><tr><th>Stage</th><th>Data</th><th>Loss</th></tr></thead>
-<tbody>
-<tr><td>Base, 100 epochs</td><td>real AIS windows</td><td>as in Training above</td></tr>
-<tr><td>Mid-training (midv5c, midv6, midv7)</td><td>synthetic teacher paths mixed with real scenes</td><td>synthetic: \(x_0\) MSE + 0.1 waypoint + goal; real: \(\lVert\hat x_0-\mathrm{sg}(\hat x_0^{base})\rVert^2/60\), to stay near the base model; all rows: land barrier \(\alpha_t^2\,\mathrm{ReLU}(B+r-d)/B\)</td></tr>
-<tr><td>RL (stopped)</td><td>4 sampled plans per scene, scored by a reward</td><td>reward-weighted \(x_0\) loss</td></tr>
-</tbody></table></div>
+<h2>Mid-training and fine-tuning: teach detours the data never shows, then reward safe plans</h2>
+<p>The base model imitates real ships. Real ships near a coast mostly hold course, so imitation alone never learns to swing wide of land. Two more stages follow. Both keep the same network and the same diffusion maths; only the training targets change.</p>
+<ol class="stagebar">
+<li><b>1 · Pre-training</b><span>Real AIS windows only, 1.03M windows, 100 epochs. Imitation loss from the Training section.</span></li>
+<li class="on"><b>2 · Mid-training</b><span>From the base model's epoch-100 EMA weights. About half synthetic teacher detours, half real scenes. 30 to 60 epochs at learning rate \(10^{-4}\).</span></li>
+<li><b>3 · RL fine-tuning</b><span>From a mid-trained model. The planner scores groups of its own samples and trains toward the better ones. Learning rate \(2\times10^{-5}\). Paused for now.</span></li>
+</ol>
+
+<div class="two">
+<div>
+<h3>Why synthetic data: real ships rarely detour</h3>
+<p>In held-out coastal scenes where a safe detour exists, the real ship's own path breaks the land-buffer rule in 92% of cases. A planner that copies them learns to cut corners. So a teacher planner writes the missing behaviour:</p>
+<ol class="steps">
+<li>Start from a real AIS scene: real coast, real traffic, real ship speed and drift.</li>
+<li>Plan a path with A* on a land raster, then steer along it with an artificial potential field and a turn-rate limit. Newer batches use smooth turns of radius 6 to 20 ship lengths.</li>
+<li>Keep the window only if the path passes the buffer rule on exact coastline geometry.</li>
+</ol>
+<p>The rule asks for a clearance that depends on how much room the ship starts with (\(L\) = ship length), relaxed near a goal that is itself close to land:</p>
+<div class="eq">$$B=\begin{cases}\max(4L,\,100\text{ m})&\text{open water}\\ 2L&\text{port approach}\\ \max(L,\,30\text{ m})&\text{confined}\end{cases}\qquad \mathrm{req}(s)=g_c+(B-g_c)\,\mathrm{clip}\!\big(\tfrac{s}{T},0,1\big)$$</div>
+<p>Here \(s\) is the distance from the goal, \(g_c\) the goal's own clearance and \(T=\max(2B,200\text{ m})\). The current pool has 45,259 windows: 55.8% are detours, and 10% are scenes with extra land inserted. Those scenes are kept out of every evaluation.</p>
+</div>
+<div>
+<h3>What a mid-training batch contains</h3>
+<div class="mix" role="img" aria-label="Batch mix: about 47% synthetic teacher rows and 53% real AIS rows.">
+<div class="syn" style="width:47%"><b>Synthetic ≈ 47%</b><span>imitate the teacher</span></div>
+<div class="real" style="width:53%"><b>Real AIS ≈ 53%</b><span>stay close to the base model</span></div>
+</div>
+<p style="font-size:15px;color:var(--mute)">Both kinds of row also get the land barrier. The sampler targets a 50/50 split; a cap of one reuse per synthetic window per epoch brings it to about 47%.</p>
+<div class="eq">$$\mathcal L_{mid}=\underbrace{\mathbb 1_{syn}\big(\mathcal L_{x_0}+0.1\,\mathcal L_{wpt}+\mathcal L_{goal}\big)}_{\text{imitate the teacher}}+\lambda_{KL}\underbrace{\mathbb 1_{real}\,m\,\overline{\big(\hat x_0^{\theta}-\mathrm{sg}\,\hat x_0^{base}\big)^2}}_{\text{anchor to the base model}}+\lambda_{bar}\underbrace{\alpha_t^2\,\overline{\mathrm{ReLU}\big(B+r-d(\hat p_k)\big)/B}}_{\text{land barrier}}$$</div>
+<p>\(\lambda_{KL}=3\). The overline is a mean: over the 60 plan numbers for the anchor, and along the predicted path for the barrier. \(r\) is half the ship length and \(d\) the distance to land. \(m=0\) on real scenes where the base model's own sampled plan breaks the buffer, so the anchor never pulls toward an unsafe habit.</p>
+</div>
+</div>
+
+<div class="two">
+<div>
+<h3>Why a squared error is a KL anchor</h3>
+<p>Both models are fed the same noisy plan \(x_t\) and noise level. Each reverse step is a Gaussian whose mean is linear in the predicted clean plan, with a variance fixed by the schedule. For two Gaussians with the same variance,</p>
+<div class="eq">$$\mathrm{KL}\big(\mathcal N(\mu_\theta,\sigma^2 I)\,\Vert\,\mathcal N(\mu_{base},\sigma^2 I)\big)=\frac{\lVert\mu_\theta-\mu_{base}\rVert^2}{2\sigma^2}\ \propto\ \lVert\hat x_0^{\theta}-\hat x_0^{base}\rVert^2 .$$</div>
+<p>So penalising the gap between the two clean-plan predictions keeps the fine-tuned distribution close to the base one, without sampling from either.</p>
+<h3>Why the barrier is weighted by \(\alpha_t^2\)</h3>
+<p>At high noise, \(\hat x_0\) is a blurred average of possible plans and may legitimately pass near land. \(\alpha_t^2\) is the signal share: about 0 at \(t=1\), 1 at \(t\to0\). The barrier therefore bites only when the network is predicting a specific plan.</p>
+<h3>Source tags</h3>
+<p>A learned, zero-initialised tag embedding tells the network which kind of row it is reading. Synthetic rows carry the "synthetic" tag (dropped 10% of the time). Real rows carry "real", "synthetic" or no tag with probabilities 0.7, 0.2 and 0.1. Exported checkpoints always use the synthetic tag, so at inference the planner is asked to plan like the teacher.</p>
+</div>
+<div>
+<h3>RL fine-tuning: group-relative, reward-weighted regression</h3>
+<p>For each scene the planner samples a group of \(G=4\) plans, half of them with land guidance. Each plan gets a reward:</p>
+<div class="eq">$$R=4\,r_{safe}+3\,r_{upright}+0.5\,r_{goal}+2\,r_{kin}+1.5\,r_{comfort}+3.5\,r_{COLREGs}+r_{progress}$$</div>
+<p>These cover safety distance to land and ships, roll stability, the goal, speed and turn limits, smoothness, collision-regulation behaviour, and progress around obstacles. A plan that crosses land or breaks the buffer rule is unsafe. Only safe plans \(S\) are compared, by their z-score within the group:</p>
+<div class="eq">$$z_i=\frac{R_i-\mu_S}{\sigma_S},\qquad w_i=\begin{cases}e^{\beta z_i}&i\in S\\0&i\notin S\end{cases},\qquad \beta=1 .$$</div>
+<p>Groups whose safe plans tie (\(\sigma_S\le0.05\)) are dropped; a group with one safe plan trains toward it with a fixed weight. Each sample is noised again and the planner regresses onto its own good plans:</p>
+<div class="eq">$$\mathcal L_{RL}=\frac{\sum_i w_i\Big(\big\lVert\hat x_0(x_t^{(i)})-x_0^{(i)}\big\rVert^2+0.1\,\mathcal L_{wpt}^{(i)}\Big)}{\sum_i w_i}+0.5\,\mathcal L_{BC}$$</div>
+<p>\(\mathcal L_{BC}\) is plain imitation on real windows whose expert path passes the rule. The z-score inside a group is the GRPO idea (Group Relative Policy Optimization); exponentiated advantages as regression weights are advantage-weighted regression. No policy likelihood is needed, which suits a diffusion model.</p>
+</div>
+</div>
+
+<h3>Results on 8,871 held-out scenes</h3>
+<p>Score: the share of scenes where the plan reaches the goal and respects the buffer rule. Each scene is planned once, open loop. Re-running the same model differs by 0.2 to 0.5 points, so smaller gaps are noise.</p>
+<div class="res" id="res"></div>
+<p class="legend"><i class="g"></i> with land guidance <i class="u"></i> without guidance</p>
+<div class="two">
+<div>
+<p><b>Guidance does most of the work.</b> It lifts every model from roughly 26–32% to 86–89%. Mid-training adds about 3 points on top of guidance, and every variant lands within half a point of 89%: different synthetic mixes, 60 instead of 30 epochs, no anchor, or a quarter synthetic. That plateau is the current open problem.</p>
+</div>
+<div>
+<p><b>The anchor protects goal accuracy, not safety.</b> Without it, safety is the same but the mean goal error is 45 m, against 39 m for the base model. <b>RL helps only unguided plans</b> (+4.3 points), because most hard coastal scenes give it nothing to learn from. In an audit of an earlier run, 85% of blocked scenes had no safe plan among the 4 samples, so they got zero weight. Larger groups or more varied samples are the next step.</p>
+</div>
+</div>
 </div></section>
 
 <section id="shapes" class="band"><div class="wrap two">
@@ -446,6 +527,8 @@ const T=[[1.000,0.00002,1.000,-11.07],[0.8335,0.2565,0.9665,-1.326],[0.667,0.495
 const C=[[9.74,0.967,0.257],[0.77,0.899,0.265],[0.55,0.820,0.295],[0.54,0.714,0.360],[0.74,0.532,0.504],[3.34,0.037,0.964]];
 const $=i=>document.getElementById(i);
 const bars=(id,rows,max,fmt)=>{$(id).innerHTML=rows.map(([l,v,hot])=>`<div class="bar"><span>${l}</span><i class="${hot?'hot':''}" style="width:${(100*v/max).toFixed(1)}%"></i><span>${fmt(v)}</span></div>`).join('')};
+const R=[['Base model','pre-training only',85.8,25.9],['Mid-trained, mix 5','30 epochs',88.6,27.6],['Mid-trained, mix 6','30 epochs',89.0,28.3],['Mid-trained, mix 7','60 epochs',88.9,26.9],['Ablation: no anchor','λ_KL = 0',88.9,29.4],['Ablation: 25% synthetic','mix 5',88.6,28.8],['RL fine-tuned','from mix 5 model',88.7,31.9]];
+$('res').innerHTML=R.map(([n,s,g,u])=>`<div class="rrow"><span>${n}<small>${s}</small></span><div class="rb"><div><i class="g" style="width:${g*0.85}%"></i>${g.toFixed(1)}%</div><div><i class="u" style="width:${u*0.85}%"></i>${u.toFixed(1)}%</div></div></div>`).join('');
 $('sched').innerHTML=T.map(r=>`<tr><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
 bars('snrbars',T.map(r=>['t = '+r[0],r[1]**2]),1,v=>(100*v).toFixed(v<0.01?2:0)+'%');
 $('coef').innerHTML=C.map((r,i)=>`<tr><td>${i+1}${i===0||i===5?' (1st order)':' (2nd order)'}</td><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('');
