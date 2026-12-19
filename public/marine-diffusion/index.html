@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diffusion ship planner lecture</title>
+<meta name="claude:search" content="An illustrated lecture that teaches, with full mathematics, how a diffusion-model trajectory planner for ships works: data representation, transformer scene encoder, DiT denoiser with adaLN-Zero, variance-preserving cosine noise schedule, x0-prediction training loss and DPM-Solver++ sampling. An interactive chart steps through the six denoising calls on a real coastal scene, with and without land guidance. Like a course handout or annotated paper walkthrough.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1417);--ink:light-dark(#12202a,#e4ecee);--mute:light-dark(#51616b,#9fb0b6);
+--sea:light-dark(#0d4f5c,#0f3a44);--seaink:#e8f3f4;--sand:light-dark(#e6d3a8,#8a7a55);--sandedge:light-dark(#b89b5e,#c9b37f);
+--red:light-dark(#d23b22,#ff6a4d);--rule:light-dark(#d9e1e4,#24343a);--panel:light-dark(#f2f6f7,#111d21);--plan:light-dark(#0d4f5c,#7fd3de)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .5em}
+h1{font-size:clamp(34px,4.6vw,52px)}
+h2{font-size:clamp(26px,3vw,34px);margin-top:.2em}
+h3{font-size:20px;margin-top:1.6em}
+p,li{max-width:70ch}
+a{color:inherit}
+code{font-size:.92em;overflow-wrap:anywhere}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--sea);color:var(--seaink)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:center}
+.hero p{color:#cfe3e6}
+.hero h1{color:#fff}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+#fig{width:100%;height:auto;display:block;background:light-dark(#dcecef,#0a2a31);border-radius:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.ctl input[type=range]{flex:1 1 220px;accent-color:var(--red);height:44px}
+button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#0d4f5c;border-color:#fff}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#cap{min-height:5.2em;margin:10px 0 0;font-size:15px;color:#e8f3f4}
+#cap b{color:#fff}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.nav a{padding:12px 10px;text-decoration:none;font-size:14px;color:var(--mute);white-space:nowrap}
+.nav a:hover{color:var(--ink)}
+@media(max-width:900px){.nav{position:static}}
+.scroll,pre{overflow-x:auto}
+.scroll a{flex:none}
+section{border-top:1px solid var(--rule)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.eq{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+.note{background:var(--panel);border-left:4px solid var(--red);padding:14px 18px;margin:18px 0;max-width:70ch}
+.note p{margin:.3em 0}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:12px 0}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:6px;margin:14px 0}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:15px}
+.bar i{display:block;height:18px;background:var(--plan);border-radius:0 4px 4px 0;min-width:2px}
+.bar i.hot{background:var(--red)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+ol.steps{padding-left:1.3em}
+ol.steps li{margin:.45em 0}
+.big{font-family:"Source Serif 4",Georgia,serif;font-size:clamp(30px,4vw,44px);line-height:1;color:var(--red)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:18px;margin:18px 0}
+.kpis div{border-top:2px solid var(--ink);padding-top:10px}
+.kpis p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+details{margin:12px 0}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.bar{grid-template-columns:6.5em minmax(0,1fr) 3.8em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<div>
+<p style="margin:0 0 18px"><a href="../#current" style="color:#fff;font-weight:600">← Back to portfolio</a></p>
+<h1>How a diffusion model plans a ship's next 150 seconds</h1>
+<p>The planner starts from random noise and, in six network calls, turns it into a 15-step plan that fits the scene: the coastline, nearby ships and the goal. The chart shows this on a real coastal scene from the held-out set, using the midv7 checkpoint and eight samples drawn from the same seed.</p>
+<p>Drag the slider to step through the calls. Switch on land guidance to see the same eight samples bent away from the coast while they are being denoised.</p>
+<div class="ctl">
+<button id="play" type="button">Play</button>
+<button id="g0" type="button" aria-pressed="true">No guidance</button>
+<button id="g1" type="button" aria-pressed="false">Land guidance</button>
+</div>
+<div class="ctl"><label for="step" style="font-size:15px">Step</label><input id="step" type="range" min="0" max="7" step="1" value="0" aria-describedby="cap"></div>
+<p id="cap" aria-live="polite"></p>
+</div>
+<figure>
+<svg id="fig" viewBox="-820 -900 1580 980" role="img" aria-label="Ego-frame map: land across the top, a 200 metre buffer band, the ship's past track coming in from the left, the goal 444 metres to port, and eight sampled plans at the chosen denoising step."></svg>
+</figure>
+</div>
+</header>
+
+<nav class="nav" aria-label="Sections"><div class="scroll">
+<a href="#setup">Problem</a><a href="#data">Data</a><a href="#encoder">Encoder</a><a href="#decoder">Decoder</a><a href="#forward">Noise process</a><a href="#training">Training</a><a href="#sampling">DPM-Solver++</a><a href="#guidance">Guidance</a><a href="#inference">Inference</a><a href="#stages">Stages</a><a href="#shapes">Shapes</a><a href="#exercises">Exercises</a>
+</div></nav>
+
+<main>
+<section id="setup" class="band"><div class="wrap two">
+<div>
+<h2>The planner learns a distribution of plans, not one answer</h2>
+<p>Given the scene \(c\) (the ship's own past track, nearby ships, the coastline and a goal), we want to sample a plan for the next 150 s:</p>
+<div class="eq">$$x_0 \sim p(x_0 \mid c),\qquad x_0\in\mathbb{R}^{15\times 4}\ \ (60\text{ numbers}).$$</div>
+<p>Several plans can be correct: pass another ship on either side, go either way round an island. A regression model trained with squared error learns the conditional mean \(\mathbb{E}[x_0\mid c]\), which averages the two options and can steer straight into the island. A diffusion model represents the whole distribution and samples one mode at a time.</p>
+</div>
+<div>
+<div class="note">
+<p><b>Not a latent diffusion model.</b> Stable Diffusion encodes an image to a latent, diffuses the latent and decodes it back. This planner has no autoencoder.</p>
+<p>Diffusion runs directly on the 60 normalised action numbers. The "encoder" turns the scene into conditioning tokens that are never noised. The "decoder" is the denoiser, which maps a noisy plan, the noise level and those tokens to a clean plan.</p>
+</div>
+<div class="kpis">
+<div><span class="big">87M</span><p>parameters: about 28M encoder, 59M decoder</p></div>
+<div><span class="big">6</span><p>network calls per plan (DPM-Solver++, 2nd order)</p></div>
+<div><span class="big">1.03M</span><p>training windows from 230k AIS scenarios</p></div>
+</div>
+</div>
+</div></section>
+
+<section id="data" class="band"><div class="wrap">
+<h2>Everything is expressed in the ship's own frame</h2>
+<div class="two">
+<div>
+<p>Each window has 15 history frames and 15 future frames at \(\Delta t = 10\) s. The anchor is the last history frame: position \((x_a, y_a)\), heading \(\theta_a\). Every world point is moved into the ego frame:</p>
+<div class="eq">$$\begin{bmatrix}x'\\y'\end{bmatrix}=\begin{bmatrix}\cos\theta_a&\sin\theta_a\\-\sin\theta_a&\cos\theta_a\end{bmatrix}\begin{bmatrix}x-x_a\\y-y_a\end{bmatrix}.$$</div>
+<p>The ship sits at the origin facing \(+x\), so a turn near one port looks the same as a turn near another. Every channel is then standardised, \(z=(s-\mu)/\sigma\).</p>
+<h3>The plan is velocities, not positions</h3>
+<p>The diffused variable is channels 2–5 of the 15 future frames:</p>
+<div class="eq">$$x_0=\big[z(v_x),\,z(v_y),\,z(\theta),\,z(r)\big]_{k=1..15}.$$</div>
+<p>Waypoints are recovered by adding up the velocities (config <code>kinematic_type="diff"</code>):</p>
+<div class="eq">$$v_k=\sigma_v\odot x_0[k,0{:}2]+\mu_v,\qquad p_k=\Delta t\sum_{j=1}^{k}v_j .$$</div>
+<p>The goal \(g\) is scaled like a position (÷100) and clamped to norm 4.5, so the network never sees a goal further than 450 m.</p>
+</div>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>#</th><th>Channel</th><th>Meaning</th><th class="n">Mean</th><th class="n">Std</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>\(x\)</td><td>position along heading (m)</td><td class="n">0</td><td class="n">100</td></tr>
+<tr><td>1</td><td>\(y\)</td><td>position across heading (m)</td><td class="n">0</td><td class="n">100</td></tr>
+<tr><td>2</td><td>\(v_x\)</td><td>velocity along heading (m/s)</td><td class="n">3.5</td><td class="n">3</td></tr>
+<tr><td>3</td><td>\(v_y\)</td><td>velocity across heading (m/s)</td><td class="n">0</td><td class="n">1</td></tr>
+<tr><td>4</td><td>\(\theta\)</td><td>heading relative to anchor (rad)</td><td class="n">0</td><td class="n">1</td></tr>
+<tr><td>5</td><td>\(r\)</td><td>yaw rate, + anticlockwise (rad/s)</td><td class="n">0</td><td class="n">0.05</td></tr>
+<tr><td>6</td><td>\(\beta\)</td><td>drift = course over ground − heading</td><td class="n">0</td><td class="n">0.5</td></tr>
+</tbody></table>
+<p style="font-size:15px;color:var(--mute)">A plan of all zeros decodes to 3.5 m/s straight ahead. That is why step 0 in the chart, pure noise, already moves forward about 500 m.</p>
+</div>
+</div>
+</div></section>
+
+<section id="encoder" class="band"><div class="wrap">
+<h2>The encoder turns the scene into up to 135 tokens</h2>
+<p><code>HighCapacityVectorSceneEncoder</code>, hidden width \(d=512\). Each source is embedded separately, then one transformer lets every token attend to every other.</p>
+<div class="two">
+<div>
+<h3>Ego: 15 tokens, each carrying the goal</h3>
+<div class="eq">$$e_k=\mathrm{MLP}_{ego}(s_k)+P^{ego}_k+T_0+\mathrm{MLP}_{goal}(g)$$</div>
+<p>MLPs are \(7\to128\to\)GELU\(\to512\). \(P\) is a learned position embedding, \(T_0\) a learned type embedding. Adding the goal to every ego token is how the model knows where to go.</p>
+<h3>Ships: up to 10 × 4 = 40 tokens</h3>
+<div class="eq">$$a_{i,k}=\mathrm{MLP}_{agent}(s_{i,k})+P^{agent}_k,\quad A_i=\mathrm{TempTF}_2(a_{i,1..15}),\quad \text{tok}_i=\mathrm{AvgPool}_4(A_i)+T_1$$</div>
+<p>A 2-layer temporal transformer (4 heads, FF 1024) per ship, pooled from 15 frames to 4 tokens.</p>
+<h3>Coastline: up to 20 × 4 = 80 tokens</h3>
+<p>Coastline inside a 2 km crop is cut into 300 m tiles. Each piece is resampled to 20 points, divided by 2,000 m, nearest first. Per point:</p>
+<div class="eq">$$f_j=\big[q_j,\;q_j-q_{j-1},\;\lVert q_j\rVert\big]\in\mathbb{R}^5,\qquad m_j=\mathrm{MLP}_{map}(f_j)+P^{map}_j$$</div>
+<p>A 2-layer point transformer with padding masked, then masked average pooling to 4 tokens plus \(T_2\).</p>
+</div>
+<div>
+<h3>Scene transformer: 6 pre-norm layers</h3>
+<p>Concatenate all tokens into \(H\in\mathbb{R}^{135\times512}\) and apply 6 layers (8 heads, FF 2048, GELU, dropout 0.1):</p>
+<div class="eq">$$H\leftarrow H+\mathrm{MHA}(\mathrm{LN}(H)),\qquad H\leftarrow H+W_2\,\mathrm{GELU}(W_1\,\mathrm{LN}(H)),\qquad c=\mathrm{LN}(H).$$</div>
+<p>Multi-head attention, head \(h\), \(d_h=64\):</p>
+<div class="eq">$$\mathrm{Attn}_h=\mathrm{softmax}\!\Big(\frac{(HW_Q^h)(HW_K^h)^{\top}}{\sqrt{d_h}}+M\Big)\,HW_V^h,\qquad \mathrm{MHA}=[\mathrm{Attn}_1\ldots\mathrm{Attn}_8]\,W_O$$</div>
+<p>\(M=-\infty\) on padded tokens. Here a coastline token can attend to a ship token: "this coast is where that ship is heading". The output \(c\) is computed once per plan and reused by all six denoising calls.</p>
+</div>
+</div>
+</div></section>
+
+<section id="decoder" class="band"><div class="wrap">
+<h2>The decoder is a Diffusion Transformer conditioned through its layer norms</h2>
+<div class="two">
+<div>
+<p><code>CustomDiT</code>, 6 blocks. Inputs: noisy plan \(x_t\), noise level \(t\), proprioception \(y\) (last ego state, 7 numbers padded to 12) and the context tokens \(c\). Output: \(\hat x_0\in\mathbb{R}^{15\times4}\).</p>
+<h3>Embeddings</h3>
+<p>The time input is \(t_{in}=1000\,(t-0.001)\in[0,999]\), with 128 frequencies:</p>
+<div class="eq">$$\omega_k=100^{-k/128},\qquad \mathrm{TE}(t_{in})=\mathrm{MLP}\big([\cos(t_{in}\omega_k),\sin(t_{in}\omega_k)]_{k=0}^{127}\big)$$</div>
+<div class="eq">$$u=\mathrm{TE}(t_{in})+\mathrm{MLP}_y(y)\in\mathbb{R}^{512},\qquad h_k=\mathrm{MLP}_{act}(x_t[k])+\mathrm{PE}_k$$</div>
+<p>\(u\) is one vector per sample. \(h_k\) is one token per future step; PE starts sinusoidal and is then learned.</p>
+<h3>Final layer</h3>
+<div class="eq">$$\hat x_0[k]=\mathrm{MLP}_{out}\big(\mathrm{mod}(h_k;\beta_f,\gamma_f)\big),\qquad \text{LN}\to2048\to\text{GELU}\to\text{LN}\to4$$</div>
+</div>
+<div>
+<h3>One block, adaLN-Zero</h3>
+<p>A linear layer maps \(u\) to 12 vectors: shift \(\beta\), scale \(\gamma\) and gate \(\alpha\) for each of four sub-layers.</p>
+<div class="eq">$$[\beta_i,\gamma_i,\alpha_i]_{i=1}^{4}=\mathrm{Linear}(\mathrm{SiLU}(u)),\qquad \mathrm{mod}(h;\beta,\gamma)=\mathrm{LN}(h)\odot(1+\gamma)+\beta$$</div>
+<div class="eq">$$\begin{aligned}
+h&\leftarrow h+\alpha_1\odot\mathrm{SelfAttn}(\mathrm{mod}(h;\beta_1,\gamma_1))&&\text{plan steps talk to each other}\\
+h&\leftarrow h+\alpha_2\odot\mathrm{MLP}(\mathrm{mod}(h;\beta_2,\gamma_2))\\
+h&\leftarrow h+\alpha_3\odot\mathrm{CrossAttn}(\mathrm{mod}(h;\beta_3,\gamma_3),\,c)&&\text{plan reads the scene}\\
+h&\leftarrow h+\alpha_4\odot\mathrm{MLP}(\mathrm{mod}(h;\beta_4,\gamma_4))
+\end{aligned}$$</div>
+<div class="eq">$$\mathrm{CrossAttn}(h,c)=\mathrm{softmax}\!\Big(\frac{(hW_Q)(cW_K)^{\top}}{\sqrt{64}}+M_c\Big)(cW_V)\,W_O$$</div>
+<p>The noise level and the ship's state never enter as tokens. They rescale and shift every layer (\(\gamma,\beta\)) and open or close each residual branch (\(\alpha\)). The modulation layers and the final projection are zero-initialised, so at the start each block is the identity and the network outputs \(\hat x_0=0\), the average plan. Training begins from a stable point.</p>
+</div>
+</div>
+<h3>Where the 87M parameters are (approximate, from layer shapes)</h3>
+<div class="bars" id="params"></div>
+</div></section>
+
+<section id="forward" class="band"><div class="wrap two">
+<div>
+<h2>Noise is added with a variance-preserving cosine schedule</h2>
+<div class="eq">$$x_t=\alpha_t x_0+\sigma_t\varepsilon,\qquad \varepsilon\sim\mathcal N(0,I),\qquad \alpha_t^2+\sigma_t^2=1 .$$</div>
+<p>Because \(\alpha_t^2+\sigma_t^2=1\), a unit-variance signal stays unit-variance at every \(t\): variance preserving. The schedule uses 1,000 discrete steps:</p>
+<div class="eq">$$\bar\alpha_n=\frac{\cos^2\!\big(\tfrac{n/1000+0.008}{1.008}\cdot\tfrac{\pi}{2}\big)}{\bar\alpha_0},\qquad \beta_n=\mathrm{clip}\Big(1-\frac{\bar\alpha_n}{\bar\alpha_{n-1}},\,10^{-4},\,0.9999\Big)$$</div>
+<div class="eq">$$\log\alpha(t)\ \text{piecewise-linear through}\ \Big(\tfrac{n}{1000},\ \tfrac12\textstyle\sum_{m\le n}\log(1-\beta_m)\Big),\qquad \sigma_t=\sqrt{1-\alpha_t^2},\qquad \lambda_t=\log\frac{\alpha_t}{\sigma_t}$$</div>
+<div class="note"><p><b>Naming trap.</b> The code's <code>alpha_t</code> is the DDPM paper's \(\sqrt{\bar\alpha_t}\): the amplitude of the signal, not its variance. \(\lambda_t\) is half the log signal-to-noise ratio.</p></div>
+<h3>Three equivalent targets</h3>
+<p>Given \(x_t\), noise, clean data and score determine each other:</p>
+<div class="eq">$$\varepsilon=\frac{x_t-\alpha_t x_0}{\sigma_t},\qquad x_0=\frac{x_t-\sigma_t\varepsilon}{\alpha_t},\qquad \nabla_x\log p_t(x_t)=-\frac{\varepsilon}{\sigma_t}=\frac{\alpha_t x_0-x_t}{\sigma_t^2}.$$</div>
+<p>This model predicts \(x_0\) directly (<code>model_type="x_start"</code>). The solver converts as needed, and the round trip is exact.</p>
+</div>
+<div>
+<h3>The schedule at the seven sampling times</h3>
+<div class="scroll"><table>
+<thead><tr><th class="n">\(t\)</th><th class="n">\(\alpha_t\)</th><th class="n">\(\sigma_t\)</th><th class="n">\(\lambda_t\)</th></tr></thead>
+<tbody id="sched"></tbody></table></div>
+<p>At \(t=1\) the plan is pure noise (\(\alpha=2\times10^{-5}\)). At \(t=0.001\) it is essentially clean.</p>
+<h3>Signal share \(\alpha_t^2\) at each time</h3>
+<div class="bars" id="snrbars"></div>
+</div>
+</div></section>
+
+<section id="training" class="band"><div class="wrap">
+<h2>Training: noise the expert plan, predict it back</h2>
+<div class="two">
+<div>
+<ol class="steps">
+<li>Load a batch (history, ships, map, goal \(g\), expert plan \(x_0\)) and normalise it.</li>
+<li>Draw \(t\sim\mathcal U(0.001,1)\) and \(\varepsilon\sim\mathcal N(0,I)\); set \(x_t=\alpha_t x_0+\sigma_t\varepsilon\).</li>
+<li>Encode the scene: \(c=\mathrm{Enc}(\text{history},\text{ships},\text{map},g)\).</li>
+<li>Predict: \(\hat x_0=\mathrm{DiT}(x_t,t_{in},y,c)\).</li>
+<li>Compute the loss, backpropagate, take an AdamW step, update the EMA.</li>
+</ol>
+<h3>The base-model loss (<code>train_goal.py</code>)</h3>
+<div class="eq">$$\mathcal L=\mathcal L_{x_0}+0.1\,\mathcal L_{wpt}+1.0\,\mathcal L_{goal}+0.5\,\mathcal L_{obs}/10^4$$</div>
+<div class="eq">$$\begin{aligned}
+\mathcal L_{x_0}&=\operatorname{mean}_{k,ch}\,(\hat x_0-x_0)^2\\
+\mathcal L_{wpt}&=\operatorname{mean}_k\big\lVert(\hat p_k-p_k)/100\big\rVert^2\\
+\mathcal L_{goal}&=\big\lVert(\hat p_{15}-g)/100\big\rVert^2\\
+\mathcal L_{obs}&=\operatorname{mean}_k\,\mathrm{ReLU}\big(d(p_k)-d(\hat p_k)-4L\big)^2
+\end{aligned}$$</div>
+<p>\(d(\cdot)\) is signed distance to the coastline polygons and \(L\) the ship length; \(\mathcal L_{obs}\) penalises ending up much closer to land than the expert did. Each term is averaged with an imitation weight \(w\in\{0,1\}\), with \(w=0\) where the expert's own path enters buffered land, so a grounding is never imitated.</p>
+</div>
+<div>
+<h3>Detached integral</h3>
+<p>Waypoints let gradient flow only through the last \(W=3\) velocities (sg = stop-gradient):</p>
+<div class="eq">$$\hat p_k=\Delta t\Big(\sum_{j\le k-3}\mathrm{sg}(\hat v_j)+\sum_{k-3<j\le k}\hat v_j\Big)$$</div>
+<p>Without it, an error at waypoint 15 would push on all 15 velocities, and the early ones would collect very large combined gradients.</p>
+<h3>Why \(x_0\)-prediction suits planning</h3>
+<p>Substitute \(x_0=(x_t-\sigma_t\varepsilon)/\alpha_t\):</p>
+<div class="eq">$$\lVert\hat x_0-x_0\rVert^2=\frac{\sigma_t^2}{\alpha_t^2}\lVert\hat\varepsilon-\varepsilon\rVert^2\iff\lVert\hat\varepsilon-\varepsilon\rVert^2=\mathrm{SNR}(t)\,\lVert\hat x_0-x_0\rVert^2,\quad \mathrm{SNR}=e^{2\lambda_t}.$$</div>
+<p>An \(\varepsilon\) loss would down-weight the noisy steps by \(\alpha^2/\sigma^2\); the \(x_0\) loss keeps them. Effort goes to the coarse shape of the route, which matters most for a planner.</p>
+<h3>Optimisation</h3>
+<p>AdamW, weight decay 0.01, global batch 128 (about 8,033 steps per epoch), bf16, 100 epochs. Learning rate: linear warm-up for 5 epochs, then cosine:</p>
+<div class="eq">$$\mathrm{lr}(e)=10^{-6}+(5{\times}10^{-4}-10^{-6})\cdot\begin{cases}e/5,&e<5\\[2pt]\tfrac12\big(1+\cos\tfrac{\pi(e-5)}{95}\big),&e\ge5\end{cases}$$</div>
+<p>EMA every step, \(\theta_{EMA}\leftarrow0.999\,\theta_{EMA}+0.001\,\theta\). Inference always uses the EMA weights.</p>
+</div>
+</div>
+</div></section>
+
+<section id="sampling" class="band"><div class="wrap">
+<h2>Sampling solves an ODE, and DPM-Solver++ does it in six calls</h2>
+<div class="two">
+<div>
+<h3>From SDE to probability-flow ODE</h3>
+<p>The VP forward process is the SDE</p>
+<div class="eq">$$dx=f(t)\,x\,dt+g(t)\,dW,\qquad f(t)=\frac{d\log\alpha_t}{dt},\qquad g^2(t)=\frac{d\sigma_t^2}{dt}-2f(t)\sigma_t^2 .$$</div>
+<p>It has a deterministic probability-flow ODE with the same marginals:</p>
+<div class="eq">$$\frac{dx}{dt}=f(t)\,x-\tfrac12 g^2(t)\,\nabla_x\log p_t(x),\qquad \nabla_x\log p_t\approx\frac{\alpha_t\hat x_0-x_t}{\sigma_t^2}.$$</div>
+<p>Integrating it from \(t=1\) to \(0\) turns noise into a plan. Despite the class name <code>DiffusionSDE</code>, the code solves this ODE: given \(x_T\), the plan is deterministic.</p>
+<h3>Change variable to \(\lambda\)</h3>
+<p>In \(\lambda=\log(\alpha/\sigma)\) the linear part integrates exactly (Lu et al., DPM-Solver++). From \(x_s\) to time \(t\):</p>
+<div class="eq">$$x_t=\frac{\sigma_t}{\sigma_s}x_s+\sigma_t\int_{\lambda_s}^{\lambda_t}e^{\lambda}\,\hat x_0(x_\lambda,\lambda)\,d\lambda .$$</div>
+<p>Only the network output must be approximated; the rest is exact. That is why so few steps suffice.</p>
+<h3>First order: hold \(\hat x_0\) constant over the step</h3>
+<p>With \(h=\lambda_t-\lambda_s\), and \(\sigma_t e^{\lambda_t}=\alpha_t\), \(\sigma_t e^{\lambda_s}=\alpha_t e^{-h}\):</p>
+<div class="eq">$$x_t=\frac{\sigma_t}{\sigma_s}x_s+\alpha_t\big(1-e^{-h}\big)\,\hat x_0(x_s,s)\iff\frac{x_t}{\alpha_t}=e^{-h}\frac{x_s}{\alpha_s}+\big(1-e^{-h}\big)\hat x_0 .$$</div>
+<p>Each step is a weighted average: move a fraction \(1-e^{-h}\) of the way toward the current clean-plan estimate. This is <code>dpm_solver_first_update</code>, equivalent to DDIM.</p>
+<h3>Second order, multistep</h3>
+<p>Reuse the previous prediction to estimate how \(\hat x_0\) changes with \(\lambda\), at no extra network cost:</p>
+<div class="eq">$$r=\frac{h_{i-1}}{h_i},\quad D_1=\frac{\hat x_0^{(i-1)}-\hat x_0^{(i-2)}}{r},\quad x_{t_i}=\frac{\sigma_{t_i}}{\sigma_{t_{i-1}}}x_{t_{i-1}}+\alpha_{t_i}\big(1-e^{-h_i}\big)\Big(\hat x_0^{(i-1)}+\tfrac12D_1\Big).$$</div>
+</div>
+<div>
+<h3>The recipe in <code>DiffusionSDE.generate</code></h3>
+<ol class="steps">
+<li>Start from \(x_T\sim\mathcal N(0,\,0.25\,I)\). Temperature 0.5 is narrower than the \(\mathcal N(0,I)\) the model was trained toward: calmer, less diverse plans.</li>
+<li>Six steps on a uniform \(t\) grid from 1 to 0.001.</li>
+<li>Step 1 is first order (no history yet), steps 2–5 second order, step 6 first order (<code>lower_order_final</code>).</li>
+<li>No extra denoising call at the end. No classifier-free guidance (<code>guidance_type="uncond"</code>).</li>
+</ol>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Step</th><th class="n">\(h\)</th><th class="n">Keep old state \(\sigma_i/\sigma_{i-1}\)</th><th class="n">Take new \(\hat x_0\): \(\alpha_i(1-e^{-h})\)</th></tr></thead>
+<tbody id="coef"></tbody></table></div>
+<h3>How much each call contributes to the final plan</h3>
+<p>Unrolling the first-order weights, the output is about 96% the last call's estimate (made at \(t=0.168\)). The earlier calls matter because they decide what that estimate sees.</p>
+<div class="bars" id="dw"></div>
+</div>
+</div>
+</div></section>
+
+<section id="guidance" class="band"><div class="wrap two">
+<div>
+<h2>Land guidance edits each clean-plan estimate before the solver uses it</h2>
+<p>Inside every solver step, \(\hat x_0\) passes through a few gradient steps on a land-clearance loss (<code>guidance.land_guide</code>, spec <code>0.3x8g0.5</code>: \(\eta=0.3\), 8 iterations, goal weight 0.5):</p>
+<div class="eq">$$\hat x_0\leftarrow\hat x_0-\eta\,\frac{\nabla_{\hat x_0}\ell}{\lVert\nabla_{\hat x_0}\ell\rVert_F}$$</div>
+<div class="eq">$$\ell=\frac15\sum_q\delta_q^2+w_g\,m^2,\qquad \delta_q=\frac{\mathrm{ReLU}(\mathrm{req}+L/2-d(p_q))}{B},\qquad m=\frac{\mathrm{ReLU}(\lVert p_{15}-g\rVert-0.8\,\mathrm{tol})}{\mathrm{tol}}$$</div>
+<p>\(d\) is read bilinearly from a 25 m clearance raster; \(p_q\) are 76 points along the path; \(\mathrm{tol}=\max(0.1\lVert g\rVert,50\text{ m})\). The step is normalised, so each iteration moves the plan by exactly \(\eta\) in normalised units, whatever the gradient's size.</p>
+</div>
+<div>
+<h3>On the scene in the chart</h3>
+<div class="kpis">
+<div><span class="big">7 of 8</span><p>unguided samples touch land (nearest distance 0 m)</p></div>
+<div><span class="big">152–164 m</span><p>nearest land for all 8 guided samples</p></div>
+</div>
+<p>The guided samples also end near the goal: their average end point is 8 m from it, against 191 m for the unguided samples, which overshoot. They do not fully meet the 225 m the buffer rule asks for (200 m buffer plus half the 50 m hull): guidance is a soft push, not a guarantee.</p>
+<p>Because guidance changes \(\hat x_0\), and the solver's update is a weighted average toward \(\hat x_0\), each edit is carried into the next noisy state and the network sees the corrected plan at its next call.</p>
+</div>
+</div></section>
+
+<section id="inference" class="band"><div class="wrap two">
+<div>
+<h2>Open loop scores one plan; closed loop drives the ship</h2>
+<h3>One plan (how the test set is scored)</h3>
+<ol class="steps">
+<li>Build the ego frame at the anchor, normalise, build ship and coastline tokens, clamp the goal to 450 m.</li>
+<li>Encode once: \(c=\mathrm{Enc}(\ldots)\).</li>
+<li>\(x_T\sim\mathcal N(0,0.25I)\), then 6 DPM-Solver++ steps, each calling \(\mathrm{DiT}(x_t,t,y,c)\) and optionally guidance.</li>
+<li>Decode \(v=\sigma_v\hat x_0[:,0{:}2]+\mu_v\), \(p_k=\Delta t\sum_{j\le k}v_j\); rotate and translate back to world coordinates.</li>
+<li>Score against the buffer rule and the goal tolerance \(\max(10\%\text{ of goal distance},50\text{ m})\).</li>
+</ol>
+</div>
+<div>
+<h3>Closed loop (<code>inference_direct.run_single_goal</code>)</h3>
+<p>Repeat until within 200 m of the destination:</p>
+<ol class="steps">
+<li>Rotate the frame toward the destination by at most 0.15 rad; set the local goal at most 450 m toward it.</li>
+<li>Plan 15 steps as on the left.</li>
+<li>Execute them: position \(\leftarrow\) position \(+R(\theta_{frame})\,v_k\Delta t\), heading \(\leftarrow\) anchor heading \(+r_k\Delta t\). Check land and ship contact at each step.</li>
+<li>Append the executed states to the history and replan.</li>
+</ol>
+</div>
+</div></section>
+
+<section id="stages" class="band"><div class="wrap">
+<h2>Later stages change the targets, never the diffusion maths</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Stage</th><th>Data</th><th>Loss</th></tr></thead>
+<tbody>
+<tr><td>Base, 100 epochs</td><td>real AIS windows</td><td>as in Training above</td></tr>
+<tr><td>Mid-training (midv5c, midv6, midv7)</td><td>synthetic teacher paths mixed with real scenes</td><td>synthetic: \(x_0\) MSE + 0.1 waypoint + goal; real: \(\lVert\hat x_0-\mathrm{sg}(\hat x_0^{base})\rVert^2/60\), to stay near the base model; all rows: land barrier \(\alpha_t^2\,\mathrm{ReLU}(B+r-d)/B\)</td></tr>
+<tr><td>RL (stopped)</td><td>4 sampled plans per scene, scored by a reward</td><td>reward-weighted \(x_0\) loss</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="shapes" class="band"><div class="wrap two">
+<div>
+<h2>Tensor shapes, B = batch size</h2>
+<p>Use this when reading the code: every arrow in the lecture is one of these tensors.</p>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Tensor</th><th>Shape</th></tr></thead>
+<tbody>
+<tr><td>ego history (normalised)</td><td>B × 15 × 7</td></tr>
+<tr><td>nearby ships</td><td>B × 10 × 15 × 7</td></tr>
+<tr><td>coastline polylines</td><td>B × 20 × 20 × 2</td></tr>
+<tr><td>goal</td><td>B × 2</td></tr>
+<tr><td>context tokens \(c\)</td><td>B × 135 × 512</td></tr>
+<tr><td>proprioception \(y\)</td><td>B × 12</td></tr>
+<tr><td>\(x_t\), \(\hat x_0\)</td><td>B × 15 × 4</td></tr>
+<tr><td>plan tokens in the DiT</td><td>B × 15 × 512</td></tr>
+<tr><td>conditioning \(u\)</td><td>B × 512</td></tr>
+<tr><td>adaLN modulation per block</td><td>B × 12 × 512</td></tr>
+<tr><td>waypoints \(p\)</td><td>B × 15 × 2 (m)</td></tr>
+</tbody></table></div>
+</div></section>
+
+<section id="exercises" class="band"><div class="wrap">
+<h2>Check your understanding</h2>
+<details><summary>1. Why predict velocities and add them up, instead of the 15 positions directly?</summary><p>Hint: positions from summed velocities are smooth by construction, and the network's errors don't jump between neighbouring waypoints. Think about what the detached integral protects against.</p></details>
+<details><summary>2. With \(\varepsilon\)-prediction, which noise levels would get more weight?</summary><p>Use \(\lVert\hat\varepsilon-\varepsilon\rVert^2=\mathrm{SNR}(t)\,\lVert\hat x_0-x_0\rVert^2\): the low-noise end (large SNR) dominates, so fine detail gets the effort and the coarse route gets less.</p></details>
+<details><summary>3. Show that for \(h\to\infty\) the first-order update becomes \(x_t\approx(\sigma_t/\sigma_s)x_s+\alpha_t\hat x_0\). Why does step 1 barely depend on the exact values of \(x_T\)?</summary><p>\(e^{-h}\to0\). Step 1 has \(h=9.74\), so it takes almost all of \(\alpha_t\hat x_0\). And at \(t=1\), \(\alpha\approx2\times10^{-5}\): the network's first guess depends on the scene far more than on the noise.</p></details>
+<details><summary>4. Starting from \(\mathcal N(0,0.25I)\) instead of \(\mathcal N(0,I)\) breaks the exact maths of the ODE. What do we gain and what do we lose?</summary><p>Gain: plans concentrate near high-density modes, so they are smoother and more typical. Lose: diversity, and the samples no longer follow \(p(x_0\mid c)\) exactly, so rare but correct manoeuvres are under-sampled.</p></details>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>Sources: <code>model/modeling_dp_vla.py</code>, <code>model/dit/decoder.py</code>, <code>model/dit/DiT.py</code>, <code>model/diffusion_utils/diffusion_sde.py</code>, <code>dpm_solver_pytorch.py</code>, <code>train_goal.py</code>, <code>train_midtrain_v2.py</code>, <code>guidance.py</code>. Chart: midv7 epoch 60 (EMA), 8 samples, seed 3, closed-loop guidance mode. Parameter counts are estimates from layer shapes.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const D={"scene":"scenario_021580","L":50.0,"B":200,"goal":[72.5,444.1],"history":[[-756.8,123.7],[-703.4,115.4],[-649.9,107.2],[-596.5,98.5],[-543.2,89.8],[-489.8,81.1],[-436.5,72.4],[-383.1,63.8],[-329.8,55.1],[-276.4,46.4],[-221.3,37.1],[-166.0,27.9],[-110.7,18.6],[-55.3,9.3],[0.0,0.0]],"land":[[[[-862,1087],[-856,1100],[-383,1100],[-350,1077],[-355,1054],[-340,1046],[-324,1064],[-302,1059],[-286,1076],[-151,1041],[-133,1063],[-110,1058],[-95,1075],[-21,1045],[-6,1062],[17,1057],[33,1075],[157,1018],[173,1036],[195,1031],[213,1049],[354,1076],[392,1069],[398,1100],[1100,1100],[1100,329],[977,398],[735,452],[604,524],[554,533],[517,566],[454,585],[269,611],[206,612],[-9,588],[-105,605],[-213,641],[-282,647],[-410,618],[-565,567],[-656,522],[-745,505],[-900,493],[-900,1100],[-862,1087]]]],"buffer":[[[[1096,104],[1009,123],[896,186],[645,245],[405,365],[250,386],[-26,364],[-267,420],[-612,302],[-900,268],[-900,493],[-656,522],[-565,567],[-282,647],[-9,588],[206,612],[454,585],[735,452],[977,398],[1100,329],[1096,104]]],[[[392,1069],[354,1076],[213,1049],[157,1018],[33,1075],[-21,1045],[-95,1075],[-151,1041],[-286,1076],[-340,1046],[-355,1054],[-350,1077],[-383,1100],[398,1100],[392,1069]]],[[[-862,1087],[-888,1100],[-856,1100],[-862,1087]]]],"runs":{"plain":{"noise":[[[41.4,-3.8],[70.3,-3.5],[98.7,4.5],[129.9,2.6],[154.8,7.4],[214.5,5.8],[246.5,7.3],[275.9,7.3],[312.2,4.0],[340.7,1.1],[348.6,7.0],[349.7,6.3],[386.2,9.0],[418.2,7.3],[453.4,2.0]],[[31.1,0.3],[68.7,-1.4],[95.2,-3.4],[137.7,-8.8],[182.0,-9.3],[227.5,-15.8],[285.3,-11.8],[298.8,-7.0],[335.5,-8.9],[382.8,-10.1],[419.7,-7.9],[441.9,-7.2],[477.4,-8.7],[520.9,-15.6],[546.0,-16.1]],[[16.2,3.5],[51.5,4.2],[73.5,3.4],[104.6,7.6],[135.9,5.8],[195.5,6.5],[223.1,2.1],[251.1,-5.2],[299.1,-15.1],[324.3,-17.9],[353.0,-11.4],[362.3,-9.3],[393.9,1.9],[459.3,-1.6],[485.6,-11.8]],[[16.8,5.2],[62.2,8.1],[87.2,3.1],[120.4,3.8],[161.2,6.4],[197.2,8.2],[248.1,5.6],[277.8,19.8],[315.3,23.3],[348.6,23.6],[369.9,26.0],[419.7,20.3],[447.6,15.5],[473.1,18.1],[491.8,25.4]],[[39.6,-4.6],[67.0,1.6],[104.8,-4.1],[131.1,-1.0],[162.5,4.2],[200.0,9.1],[217.4,9.4],[238.3,8.6],[292.6,1.0],[314.6,11.7],[331.0,6.1],[339.5,4.5],[366.0,8.5],[406.9,15.1],[470.9,15.9]],[[31.6,3.0],[76.0,0.5],[123.4,7.5],[152.1,6.0],[177.7,-6.4],[207.5,1.7],[267.9,-6.6],[313.8,-11.8],[366.5,-8.1],[403.4,-3.9],[432.1,0.2],[423.6,2.7],[440.6,7.5],[480.1,14.3],[484.9,11.9]],[[51.7,0.3],[77.2,0.8],[111.2,-5.1],[149.1,5.4],[182.9,10.3],[198.8,8.9],[227.2,9.2],[260.7,10.3],[298.9,10.9],[341.3,11.6],[387.9,10.2],[406.0,7.2],[443.4,18.0],[484.5,24.1],[507.2,29.6]],[[16.4,-2.4],[52.4,2.8],[95.1,-1.4],[148.0,0.1],[174.1,-2.7],[203.9,-9.7],[226.5,-3.0],[262.4,6.5],[307.2,-0.2],[356.7,-2.9],[415.6,4.0],[433.3,7.2],[459.9,1.4],[465.7,8.8],[496.8,13.8]]],"x0hat":[[[[53.7,1.2],[106.8,10.7],[156.2,29.5],[200.5,56.0],[237.1,91.6],[264.3,135.5],[282.9,185.9],[292.4,240.8],[290.3,298.2],[280.6,355.9],[263.2,411.8],[239.5,466.8],[196.5,519.1],[153.8,569.7],[111.8,618.8]],[[53.6,1.1],[106.6,10.2],[156.0,28.1],[200.0,54.0],[236.1,88.5],[264.8,130.4],[283.0,180.3],[292.7,234.5],[291.8,291.5],[281.2,349.3],[262.9,405.8],[238.7,461.8],[193.3,515.7],[147.5,567.6],[103.0,618.2]],[[53.8,0.9],[107.1,9.9],[156.9,28.1],[201.4,54.2],[238.9,88.3],[267.3,130.9],[288.6,179.5],[300.5,233.3],[298.9,291.0],[288.6,348.8],[270.3,405.0],[246.3,460.3],[201.8,513.0],[157.4,563.9],[112.8,613.8]],[[53.6,0.5],[106.9,9.7],[156.9,28.2],[201.1,55.2],[237.0,91.3],[264.4,135.0],[280.4,187.0],[288.2,241.8],[284.6,299.9],[274.2,357.3],[257.5,413.5],[234.8,469.6],[190.2,522.2],[146.8,573.5],[105.3,623.1]],[[53.8,0.8],[107.0,10.0],[157.0,28.1],[200.6,55.4],[236.6,91.0],[263.8,134.5],[282.1,184.9],[291.2,239.5],[287.8,297.2],[277.1,353.8],[260.9,410.2],[237.4,466.1],[193.4,519.3],[150.7,570.1],[109.1,619.7]],[[53.8,0.9],[107.5,9.7],[157.4,28.1],[202.2,54.2],[238.3,90.3],[267.0,132.9],[284.6,183.5],[291.8,238.3],[287.5,295.9],[275.5,352.9],[257.3,408.8],[233.0,464.3],[188.5,517.5],[146.0,569.0],[103.2,619.7]],[[53.8,1.2],[107.1,10.6],[156.6,29.1],[200.2,56.0],[235.5,91.5],[264.2,133.8],[281.7,183.4],[290.3,236.8],[287.3,293.5],[275.8,349.9],[257.9,405.9],[234.9,461.7],[192.7,514.2],[150.5,565.4],[109.1,616.0]],[[54.0,1.3],[107.3,11.0],[156.8,29.9],[200.1,56.9],[235.8,92.4],[263.6,135.3],[282.5,184.6],[291.7,238.5],[288.1,295.7],[276.7,353.1],[257.7,409.3],[233.6,465.4],[190.3,518.5],[148.3,570.1],[106.7,621.0]]],[[[53.8,0.9],[105.9,12.7],[151.5,35.7],[189.5,67.1],[218.4,106.3],[238.5,151.6],[248.6,201.3],[250.0,253.3],[241.8,306.7],[227.0,360.2],[206.0,413.2],[179.5,464.3],[148.2,513.8],[116.4,561.2],[84.6,607.0]],[[52.5,0.3],[103.2,9.4],[148.5,28.6],[187.3,56.4],[216.5,92.7],[237.4,135.6],[249.8,183.9],[252.4,235.3],[246.7,289.4],[234.5,345.1],[216.1,400.6],[191.0,455.1],[152.7,507.8],[114.3,559.1],[76.2,609.6]],[[52.2,2.3],[102.7,12.7],[147.4,33.7],[185.1,63.2],[214.1,100.6],[235.5,144.2],[247.5,192.7],[250.5,244.1],[245.5,297.3],[233.8,350.4],[215.8,404.2],[192.5,456.1],[158.9,507.8],[125.3,557.3],[90.1,603.0]],[[53.1,1.2],[104.6,12.6],[150.4,34.9],[188.3,66.8],[216.7,108.0],[235.5,154.9],[245.6,206.7],[247.9,261.4],[241.4,318.4],[228.5,375.7],[209.0,431.5],[186.7,487.2],[149.8,539.5],[113.1,591.0],[77.1,641.9]],[[53.5,-0.1],[104.6,11.8],[150.6,34.2],[188.0,65.9],[215.9,105.8],[234.7,152.2],[243.2,203.0],[243.2,256.7],[236.2,312.5],[221.7,368.6],[201.5,423.6],[177.5,478.0],[144.6,530.4],[113.1,582.5],[82.5,633.0]],[[53.4,-0.0],[106.3,8.6],[153.6,28.8],[193.6,58.3],[223.9,96.8],[245.5,141.3],[257.3,191.0],[260.8,243.9],[255.2,299.4],[242.0,355.7],[222.1,412.0],[194.5,468.2],[157.2,522.6],[121.6,576.2],[83.8,627.4]],[[53.6,0.4],[105.8,11.4],[152.9,33.1],[191.2,64.3],[219.2,103.8],[238.5,148.9],[247.7,199.1],[249.8,252.0],[243.4,307.3],[230.9,363.2],[212.9,418.5],[189.2,473.2],[155.9,527.3],[122.1,580.4],[87.7,631.7]],[[53.3,-0.2],[105.0,9.3],[152.0,29.5],[191.1,58.5],[221.0,96.6],[242.5,140.4],[255.1,189.1],[261.0,240.9],[256.1,296.2],[244.3,352.6],[226.9,409.1],[201.9,465.0],[162.1,519.4],[123.1,573.5],[85.1,626.6]]],[[[54.3,-1.3],[107.6,9.6],[154.1,33.3],[195.1,64.7],[226.1,103.9],[247.6,149.3],[259.2,198.8],[261.9,250.7],[254.1,303.8],[238.6,357.2],[215.5,411.0],[186.2,461.4],[155.4,511.0],[124.0,558.0],[92.9,603.2]],[[53.7,-1.8],[106.3,6.5],[154.5,26.2],[196.2,54.8],[227.2,92.4],[249.9,135.7],[265.9,183.5],[270.1,235.4],[264.6,289.6],[253.0,345.7],[234.5,401.5],[209.3,456.3],[170.8,507.2],[133.7,556.5],[96.8,607.4]],[[53.4,0.7],[105.2,11.5],[150.9,33.6],[188.8,64.7],[217.3,103.2],[238.9,147.6],[250.7,195.4],[253.6,246.4],[248.3,298.8],[234.4,351.5],[216.5,405.9],[192.2,457.6],[159.9,510.5],[127.4,558.0],[92.3,601.1]],[[54.0,-0.9],[108.2,8.8],[158.2,29.9],[199.7,61.5],[232.1,102.1],[255.6,149.1],[271.3,200.7],[275.9,257.4],[271.8,315.2],[260.0,372.4],[240.8,429.3],[218.4,485.8],[180.7,539.4],[143.2,593.7],[106.2,648.8]],[[54.2,-2.8],[107.8,7.6],[156.8,29.3],[196.1,61.9],[226.2,103.0],[247.4,150.2],[258.7,201.5],[260.9,256.4],[255.7,312.8],[240.8,371.1],[218.9,427.0],[193.4,482.4],[161.7,537.0],[132.7,592.7],[104.2,646.0]],[[54.7,-1.2],[109.2,6.5],[158.5,28.0],[201.0,58.1],[234.3,96.3],[258.4,141.6],[275.7,190.7],[283.1,244.1],[280.3,301.8],[267.0,360.6],[246.2,419.3],[217.4,476.6],[181.1,532.1],[146.6,587.4],[107.5,638.2]],[[54.5,-2.3],[109.1,6.6],[159.8,26.7],[201.8,57.8],[233.3,97.9],[256.9,142.4],[270.6,192.6],[275.2,245.6],[270.3,301.1],[257.9,357.6],[240.1,413.5],[214.9,468.3],[181.8,524.7],[148.6,579.7],[113.3,632.9]],[[54.1,-2.9],[108.0,5.4],[158.8,24.1],[202.3,53.3],[234.8,91.4],[258.3,135.6],[274.3,183.8],[281.2,236.4],[278.9,291.5],[269.3,348.3],[253.9,406.7],[228.5,464.6],[188.2,518.6],[146.2,575.3],[106.8,631.2]]],[[[54.7,-3.1],[109.1,6.9],[157.0,29.9],[199.2,60.3],[232.5,98.9],[258.9,143.2],[272.6,192.5],[276.2,244.8],[269.3,298.1],[254.7,351.8],[231.8,406.8],[201.3,458.3],[167.8,508.5],[133.8,556.2],[100.7,601.5]],[[54.3,-2.1],[108.8,6.0],[158.9,25.1],[202.7,53.2],[237.1,90.4],[264.6,132.0],[282.2,180.5],[287.9,233.4],[283.5,286.8],[273.4,342.7],[256.6,398.6],[232.2,452.8],[192.5,503.1],[154.1,551.1],[116.5,601.2]],[[54.0,-0.5],[107.6,9.7],[155.1,31.5],[194.9,62.5],[226.2,99.9],[250.6,143.6],[264.7,190.2],[269.3,239.4],[266.3,291.3],[251.8,344.1],[234.2,399.5],[209.5,451.7],[174.8,505.7],[140.0,553.1],[101.8,596.0]],[[54.4,-1.3],[109.4,8.3],[161.1,27.4],[205.7,57.6],[241.3,96.6],[269.0,141.5],[287.3,192.1],[292.9,250.3],[292.1,308.9],[281.9,367.6],[263.8,426.7],[242.6,483.7],[202.0,537.4],[160.7,592.7],[119.7,648.8]],[[54.3,-4.0],[108.1,6.7],[159.1,26.1],[200.8,58.0],[233.0,98.6],[256.9,145.4],[269.8,196.7],[273.2,251.2],[268.6,307.1],[253.4,367.0],[231.8,422.7],[206.5,479.2],[172.4,535.0],[142.5,591.6],[112.7,645.5]],[[54.7,-2.0],[110.4,5.0],[160.7,25.5],[205.1,53.8],[241.8,88.3],[268.7,132.1],[289.7,178.8],[299.8,230.6],[299.8,288.8],[288.6,347.3],[269.7,406.1],[240.7,464.1],[202.0,519.9],[163.4,575.1],[120.8,625.8]],[[54.8,-2.9],[109.6,5.0],[161.3,23.0],[203.7,54.2],[238.2,92.9],[264.9,135.7],[281.6,185.4],[289.3,238.1],[286.5,293.7],[276.1,350.6],[260.8,407.1],[236.2,462.4],[200.9,519.8],[164.5,575.4],[124.6,629.0]],[[54.3,-4.1],[109.2,4.0],[161.3,20.8],[206.6,48.8],[242.2,85.5],[270.4,128.0],[288.1,177.1],[297.1,231.3],[298.4,285.4],[290.9,342.9],[277.8,402.7],[253.4,461.6],[209.9,514.1],[164.4,570.0],[122.0,624.6]]],[[[55.1,-3.7],[110.2,5.9],[160.2,28.6],[203.8,58.6],[237.7,97.7],[267.2,141.8],[282.4,191.5],[287.3,244.1],[281.4,297.7],[268.5,351.6],[246.7,407.3],[216.5,459.4],[180.9,510.3],[144.3,558.5],[107.3,604.4]],[[54.8,-2.5],[110.3,5.9],[161.5,24.7],[207.1,52.2],[243.7,89.1],[274.0,130.4],[293.6,179.8],[299.8,233.3],[296.7,287.4],[288.2,343.6],[272.9,400.4],[248.5,455.9],[206.3,506.7],[165.5,555.5],[125.1,606.8]],[[54.3,-1.0],[108.9,8.9],[158.2,29.4],[200.3,59.7],[234.2,96.6],[263.5,139.6],[279.1,186.2],[284.9,235.5],[282.4,287.0],[269.2,340.0],[252.5,396.0],[227.5,449.2],[192.6,503.8],[157.3,552.0],[117.4,595.3]],[[54.7,-1.7],[110.7,8.1],[163.0,26.6],[208.9,56.4],[246.6,95.2],[275.9,140.4],[296.7,190.9],[303.4,250.8],[303.7,310.2],[294.4,369.1],[277.6,428.6],[257.5,486.3],[215.5,540.3],[172.6,596.3],[129.8,653.5]],[[54.7,-4.4],[109.1,7.0],[160.6,26.4],[203.4,58.1],[237.8,98.5],[263.7,145.4],[276.9,197.0],[281.5,251.6],[278.6,307.6],[265.1,368.6],[244.4,425.2],[219.6,482.7],[184.3,538.5],[151.9,595.6],[119.7,649.9]],[[55.2,-2.3],[111.4,5.1],[162.8,26.0],[208.5,54.0],[247.0,87.8],[275.8,131.9],[299.1,178.5],[310.5,230.0],[313.6,288.7],[304.8,347.7],[288.0,406.9],[259.6,465.5],[217.0,521.2],[174.2,576.8],[127.6,627.5]],[[55.1,-3.3],[110.2,5.0],[162.5,22.2],[206.7,52.9],[242.7,91.6],[270.3,134.2],[287.5,184.4],[295.3,237.9],[293.6,294.1],[284.7,351.5],[270.7,408.7],[246.7,464.7],[208.9,522.5],[170.3,578.5],[128.0,632.7]],[[54.3,-4.4],[109.9,4.7],[163.4,21.3],[211.2,48.6],[249.1,84.6],[279.4,126.7],[297.1,177.4],[306.2,232.8],[308.0,287.6],[301.6,344.8],[290.0,405.2],[265.4,464.2],[219.8,516.4],[172.1,572.7],[126.9,628.1]]],[[[55.9,-4.0],[112.8,6.8],[164.5,30.1],[210.6,60.0],[246.6,99.2],[279.1,142.9],[295.8,193.2],[301.5,246.6],[296.4,301.0],[284.4,355.3],[263.1,411.6],[232.8,464.4],[194.6,515.0],[154.6,563.3],[113.8,609.4]],[[55.4,-3.0],[112.5,6.3],[165.5,25.3],[213.7,52.4],[253.6,88.6],[286.2,129.6],[308.1,179.6],[315.0,234.2],[311.8,289.5],[304.3,346.3],[289.9,403.8],[265.4,460.0],[220.1,510.4],[176.1,559.2],[131.9,610.5]],[[54.6,-1.3],[111.3,9.4],[162.8,29.6],[207.7,59.4],[244.8,95.3],[278.0,137.5],[295.7,184.3],[302.9,233.9],[301.7,285.9],[289.3,339.3],[273.9,395.6],[248.6,449.0],[209.6,503.3],[169.6,551.4],[125.0,595.0]],[[55.3,-1.9],[113.4,8.9],[167.2,27.3],[215.0,56.5],[255.4,94.7],[286.4,140.1],[308.6,190.7],[315.9,251.1],[316.1,311.0],[307.5,370.5],[291.2,430.4],[271.2,488.2],[227.9,542.0],[183.1,597.7],[137.8,654.8]],[[55.8,-5.2],[112.0,7.2],[165.8,26.4],[211.3,57.7],[248.3,97.9],[276.5,144.8],[290.2,197.1],[295.1,252.3],[291.9,308.6],[278.1,370.1],[258.5,427.0],[234.0,484.7],[194.8,540.2],[157.6,597.2],[120.1,651.5]],[[56.0,-2.7],[114.4,5.6],[168.1,26.5],[215.8,54.0],[255.5,87.4],[286.5,131.8],[312.2,178.1],[325.7,229.8],[329.4,288.8],[321.2,348.5],[305.1,408.3],[276.0,467.6],[229.6,523.0],[182.9,578.4],[130.6,628.7]],[[56.1,-3.3],[112.6,6.4],[166.8,23.7],[213.8,54.3],[252.7,92.5],[281.6,135.6],[300.2,186.0],[308.0,240.5],[306.6,297.5],[298.4,355.4],[285.5,412.8],[261.8,469.2],[221.3,526.4],[180.0,581.9],[134.6,635.8]],[[54.7,-4.4],[111.9,6.3],[166.9,23.5],[217.2,50.6],[256.7,85.8],[288.7,127.2],[307.1,178.7],[315.6,235.4],[316.4,291.1],[310.6,348.8],[299.7,409.8],[274.7,469.2],[227.2,520.9],[177.7,576.5],[129.7,631.5]]]],"x0guided":[[[[53.7,1.2],[106.8,10.7],[156.2,29.5],[200.5,56.0],[237.1,91.6],[264.3,135.5],[282.9,185.9],[292.4,240.8],[290.3,298.2],[280.6,355.9],[263.2,411.8],[239.5,466.8],[196.5,519.1],[153.8,569.7],[111.8,618.8]],[[53.6,1.1],[106.6,10.2],[156.0,28.1],[200.0,54.0],[236.1,88.5],[264.8,130.4],[283.0,180.3],[292.7,234.5],[291.8,291.5],[281.2,349.3],[262.9,405.8],[238.7,461.8],[193.3,515.7],[147.5,567.6],[103.0,618.2]],[[53.8,0.9],[107.1,9.9],[156.9,28.1],[201.4,54.2],[238.9,88.3],[267.3,130.9],[288.6,179.5],[300.5,233.3],[298.9,291.0],[288.6,348.8],[270.3,405.0],[246.3,460.3],[201.8,513.0],[157.4,563.9],[112.8,613.8]],[[53.6,0.5],[106.9,9.7],[156.9,28.2],[201.1,55.2],[237.0,91.3],[264.4,135.0],[280.4,187.0],[288.2,241.8],[284.6,299.9],[274.2,357.3],[257.5,413.5],[234.8,469.6],[190.2,522.2],[146.8,573.5],[105.3,623.1]],[[53.8,0.8],[107.0,10.0],[157.0,28.1],[200.6,55.4],[236.6,91.0],[263.8,134.5],[282.1,184.9],[291.2,239.5],[287.8,297.2],[277.1,353.8],[260.9,410.2],[237.4,466.1],[193.4,519.3],[150.7,570.1],[109.1,619.7]],[[53.8,0.9],[107.5,9.7],[157.4,28.1],[202.2,54.2],[238.3,90.3],[267.0,132.9],[284.6,183.5],[291.8,238.3],[287.5,295.9],[275.5,352.9],[257.3,408.8],[233.0,464.3],[188.5,517.5],[146.0,569.0],[103.2,619.7]],[[53.8,1.2],[107.1,10.6],[156.6,29.1],[200.2,56.0],[235.5,91.5],[264.2,133.8],[281.7,183.4],[290.3,236.8],[287.3,293.5],[275.8,349.9],[257.9,405.9],[234.9,461.7],[192.7,514.2],[150.5,565.4],[109.1,616.0]],[[54.0,1.3],[107.3,11.0],[156.8,29.9],[200.1,56.9],[235.8,92.4],[263.6,135.3],[282.5,184.6],[291.7,238.5],[288.1,295.7],[276.7,353.1],[257.7,409.3],[233.6,465.4],[190.3,518.5],[148.3,570.1],[106.7,621.0]]],[[[53.8,0.9],[105.9,12.7],[151.5,35.7],[189.5,67.1],[218.4,106.3],[238.5,151.6],[248.6,201.3],[250.0,253.3],[241.8,306.7],[227.0,360.2],[206.0,413.2],[179.5,464.3],[148.2,513.8],[116.4,561.2],[84.6,607.0]],[[52.5,0.3],[103.2,9.4],[148.5,28.6],[187.3,56.4],[216.5,92.7],[237.4,135.6],[249.8,183.9],[252.4,235.3],[246.7,289.4],[234.5,345.1],[216.1,400.6],[191.0,455.1],[152.7,507.8],[114.3,559.1],[76.2,609.6]],[[52.2,2.3],[102.7,12.7],[147.4,33.7],[185.1,63.2],[214.1,100.6],[235.5,144.2],[247.5,192.7],[250.5,244.1],[245.5,297.3],[233.8,350.4],[215.8,404.2],[192.5,456.1],[158.9,507.8],[125.3,557.3],[90.1,603.0]],[[53.1,1.2],[104.6,12.6],[150.4,34.9],[188.3,66.8],[216.7,108.0],[235.5,154.9],[245.6,206.7],[247.9,261.4],[241.4,318.4],[228.5,375.7],[209.0,431.5],[186.7,487.2],[149.8,539.5],[113.1,591.0],[77.1,641.9]],[[53.5,-0.1],[104.6,11.8],[150.6,34.2],[188.0,65.9],[215.9,105.8],[234.7,152.2],[243.2,203.0],[243.2,256.7],[236.2,312.5],[221.7,368.6],[201.5,423.6],[177.5,478.0],[144.6,530.4],[113.1,582.5],[82.5,633.0]],[[53.4,-0.0],[106.3,8.6],[153.6,28.8],[193.6,58.3],[223.9,96.8],[245.5,141.3],[257.3,191.0],[260.8,243.9],[255.2,299.4],[242.0,355.7],[222.1,412.0],[194.5,468.2],[157.2,522.6],[121.6,576.2],[83.8,627.4]],[[53.6,0.4],[105.8,11.4],[152.9,33.1],[191.2,64.3],[219.2,103.8],[238.5,148.9],[247.7,199.1],[249.8,252.0],[243.4,307.3],[230.9,363.2],[212.9,418.5],[189.2,473.2],[155.9,527.3],[122.1,580.4],[87.7,631.7]],[[53.3,-0.2],[105.0,9.3],[152.0,29.5],[191.1,58.5],[221.0,96.6],[242.5,140.4],[255.1,189.1],[261.0,240.9],[256.1,296.2],[244.3,352.6],[226.9,409.1],[201.9,465.0],[162.1,519.4],[123.1,573.5],[85.1,626.6]]],[[[54.3,-1.3],[107.6,9.6],[154.1,33.3],[195.1,64.7],[226.1,103.9],[247.6,149.3],[259.2,198.8],[261.9,250.7],[254.1,303.8],[238.6,357.2],[215.5,411.0],[186.2,461.4],[155.4,511.0],[124.0,558.0],[92.9,603.2]],[[53.7,-1.8],[106.3,6.5],[154.5,26.2],[196.2,54.8],[227.2,92.4],[249.9,135.7],[265.9,183.5],[270.1,235.4],[264.6,289.6],[253.0,345.7],[234.5,401.5],[209.3,456.3],[170.8,507.2],[133.7,556.5],[96.8,607.4]],[[53.4,0.7],[105.2,11.5],[150.9,33.6],[188.8,64.7],[217.3,103.2],[238.9,147.6],[250.7,195.4],[253.6,246.4],[248.3,298.8],[234.4,351.5],[216.5,405.9],[192.2,457.6],[159.9,510.5],[127.4,558.0],[92.3,601.1]],[[54.0,-0.9],[108.2,8.8],[158.2,29.9],[199.7,61.5],[232.1,102.1],[255.6,149.1],[271.3,200.7],[275.9,257.4],[271.8,315.2],[260.0,372.4],[240.8,429.3],[218.4,485.8],[180.7,539.4],[143.2,593.7],[106.2,648.8]],[[54.2,-2.8],[107.8,7.6],[156.8,29.3],[196.1,61.9],[226.2,103.0],[247.4,150.2],[258.7,201.5],[260.9,256.4],[255.7,312.8],[240.8,371.1],[218.9,427.0],[193.4,482.4],[161.7,537.0],[132.7,592.7],[104.2,646.0]],[[54.7,-1.2],[109.2,6.5],[158.5,28.0],[201.0,58.1],[234.3,96.3],[258.4,141.6],[275.7,190.7],[283.1,244.1],[280.3,301.8],[267.0,360.6],[246.2,419.3],[217.4,476.6],[181.1,532.1],[146.6,587.4],[107.5,638.2]],[[54.5,-2.3],[109.1,6.6],[159.8,26.7],[201.8,57.8],[233.3,97.9],[256.9,142.4],[270.6,192.6],[275.2,245.6],[270.3,301.1],[257.9,357.6],[240.1,413.5],[214.9,468.3],[181.8,524.7],[148.6,579.7],[113.3,632.9]],[[54.1,-2.9],[108.0,5.4],[158.8,24.1],[202.3,53.3],[234.8,91.4],[258.3,135.6],[274.3,183.8],[281.2,236.4],[278.9,291.5],[269.3,348.3],[253.9,406.7],[228.5,464.6],[188.2,518.6],[146.2,575.3],[106.8,631.2]]],[[[54.7,-3.1],[109.1,6.9],[157.0,29.9],[199.2,60.3],[232.5,98.9],[258.9,143.2],[272.6,192.5],[276.2,244.8],[269.3,298.1],[254.7,351.8],[231.8,406.8],[201.3,458.3],[167.8,508.5],[133.8,556.2],[100.7,601.5]],[[54.3,-2.1],[108.8,6.0],[158.9,25.1],[202.7,53.2],[237.1,90.4],[264.6,132.0],[282.2,180.5],[287.9,233.4],[283.5,286.8],[273.4,342.7],[256.6,398.6],[232.2,452.8],[192.5,503.1],[154.1,551.1],[116.5,601.2]],[[54.0,-0.5],[107.6,9.7],[155.1,31.5],[194.9,62.5],[226.2,99.9],[250.6,143.6],[264.7,190.2],[269.3,239.4],[266.3,291.3],[251.8,344.1],[234.2,399.5],[209.5,451.7],[174.8,505.7],[140.0,553.1],[101.8,596.0]],[[54.4,-1.3],[109.4,8.3],[161.1,27.4],[205.7,57.6],[241.3,96.6],[269.0,141.5],[287.3,192.1],[292.9,250.3],[292.1,308.9],[281.9,367.6],[263.8,426.7],[242.6,483.7],[202.0,537.4],[160.7,592.7],[119.7,648.8]],[[54.3,-4.0],[108.1,6.7],[159.1,26.1],[200.8,58.0],[233.0,98.6],[256.9,145.4],[269.8,196.7],[273.2,251.2],[268.6,307.1],[253.4,367.0],[231.8,422.7],[206.5,479.2],[172.4,535.0],[142.5,591.6],[112.7,645.5]],[[54.7,-2.0],[110.4,5.0],[160.7,25.5],[205.1,53.8],[241.8,88.3],[268.7,132.1],[289.7,178.8],[299.8,230.6],[299.8,288.8],[288.6,347.3],[269.7,406.1],[240.7,464.1],[202.0,519.9],[163.4,575.1],[120.8,625.8]],[[54.8,-2.9],[109.6,5.0],[161.3,23.0],[203.7,54.2],[238.2,92.9],[264.9,135.7],[281.6,185.4],[289.3,238.1],[286.5,293.7],[276.1,350.6],[260.8,407.1],[236.2,462.4],[200.9,519.8],[164.5,575.4],[124.6,629.0]],[[54.3,-4.1],[109.2,4.0],[161.3,20.8],[206.6,48.8],[242.2,85.5],[270.4,128.0],[288.1,177.1],[297.1,231.3],[298.4,285.4],[290.9,342.9],[277.8,402.7],[253.4,461.6],[209.9,514.1],[164.4,570.0],[122.0,624.6]]],[[[55.1,-3.7],[110.2,5.9],[160.2,28.6],[203.8,58.6],[237.7,97.7],[267.2,141.8],[282.4,191.5],[287.3,244.1],[281.4,297.7],[268.5,351.6],[246.7,407.3],[216.5,459.4],[180.9,510.3],[144.3,558.5],[107.3,604.4]],[[54.8,-2.5],[110.3,5.9],[161.5,24.7],[207.1,52.2],[243.7,89.1],[274.0,130.4],[293.6,179.8],[299.8,233.3],[296.7,287.4],[288.2,343.6],[272.9,400.4],[248.5,455.9],[206.3,506.7],[165.5,555.5],[125.1,606.8]],[[54.3,-1.0],[108.9,8.9],[158.2,29.4],[200.3,59.7],[234.2,96.6],[263.5,139.6],[279.1,186.2],[284.9,235.5],[282.4,287.0],[269.2,340.0],[252.5,396.0],[227.5,449.2],[192.6,503.8],[157.3,552.0],[117.4,595.3]],[[54.7,-1.7],[110.7,8.1],[163.0,26.6],[208.9,56.4],[246.6,95.2],[275.9,140.4],[296.7,190.9],[303.4,250.8],[303.7,310.2],[294.4,369.1],[277.6,428.6],[257.5,486.3],[215.5,540.3],[172.6,596.3],[129.8,653.5]],[[54.7,-4.4],[109.1,7.0],[160.6,26.4],[203.4,58.1],[237.8,98.5],[263.7,145.4],[276.9,197.0],[281.5,251.6],[278.6,307.6],[265.1,368.6],[244.4,425.2],[219.6,482.7],[184.3,538.5],[151.9,595.6],[119.7,649.9]],[[55.2,-2.3],[111.4,5.1],[162.8,26.0],[208.5,54.0],[247.0,87.8],[275.8,131.9],[299.1,178.5],[310.5,230.0],[313.6,288.7],[304.8,347.7],[288.0,406.9],[259.6,465.5],[217.0,521.2],[174.2,576.8],[127.6,627.5]],[[55.1,-3.3],[110.2,5.0],[162.5,22.2],[206.7,52.9],[242.7,91.6],[270.3,134.2],[287.5,184.4],[295.3,237.9],[293.6,294.1],[284.7,351.5],[270.7,408.7],[246.7,464.7],[208.9,522.5],[170.3,578.5],[128.0,632.7]],[[54.3,-4.4],[109.9,4.7],[163.4,21.3],[211.2,48.6],[249.1,84.6],[279.4,126.7],[297.1,177.4],[306.2,232.8],[308.0,287.6],[301.6,344.8],[290.0,405.2],[265.4,464.2],[219.8,516.4],[172.1,572.7],[126.9,628.1]]],[[[55.9,-4.0],[112.8,6.8],[164.5,30.1],[210.6,60.0],[246.6,99.2],[279.1,142.9],[295.8,193.2],[301.5,246.6],[296.4,301.0],[284.4,355.3],[263.1,411.6],[232.8,464.4],[194.6,515.0],[154.6,563.3],[113.8,609.4]],[[55.4,-3.0],[112.5,6.3],[165.5,25.3],[213.7,52.4],[253.6,88.6],[286.2,129.6],[308.1,179.6],[315.0,234.2],[311.8,289.5],[304.3,346.3],[289.9,403.8],[265.4,460.0],[220.1,510.4],[176.1,559.2],[131.9,610.5]],[[54.6,-1.3],[111.3,9.4],[162.8,29.6],[207.7,59.4],[244.8,95.3],[278.0,137.5],[295.7,184.3],[302.9,233.9],[301.7,285.9],[289.3,339.3],[273.9,395.6],[248.6,449.0],[209.6,503.3],[169.6,551.4],[125.0,595.0]],[[55.3,-1.9],[113.4,8.9],[167.2,27.3],[215.0,56.5],[255.4,94.7],[286.4,140.1],[308.6,190.7],[315.9,251.1],[316.1,311.0],[307.5,370.5],[291.2,430.4],[271.2,488.2],[227.9,542.0],[183.1,597.7],[137.8,654.8]],[[55.8,-5.2],[112.0,7.2],[165.8,26.4],[211.3,57.7],[248.3,97.9],[276.5,144.8],[290.2,197.1],[295.1,252.3],[291.9,308.6],[278.1,370.1],[258.5,427.0],[234.0,484.7],[194.8,540.2],[157.6,597.2],[120.1,651.5]],[[56.0,-2.7],[114.4,5.6],[168.1,26.5],[215.8,54.0],[255.5,87.4],[286.5,131.8],[312.2,178.1],[325.7,229.8],[329.4,288.8],[321.2,348.5],[305.1,408.3],[276.0,467.6],[229.6,523.0],[182.9,578.4],[130.6,628.7]],[[56.1,-3.3],[112.6,6.4],[166.8,23.7],[213.8,54.3],[252.7,92.5],[281.6,135.6],[300.2,186.0],[308.0,240.5],[306.6,297.5],[298.4,355.4],[285.5,412.8],[261.8,469.2],[221.3,526.4],[180.0,581.9],[134.6,635.8]],[[54.7,-4.4],[111.9,6.3],[166.9,23.5],[217.2,50.6],[256.7,85.8],[288.7,127.2],[307.1,178.7],[315.6,235.4],[316.4,291.1],[310.6,348.8],[299.7,409.8],[274.7,469.2],[227.2,520.9],[177.7,576.5],[129.7,631.5]]]],"final":[[[56.0,-4.0],[112.7,6.8],[164.2,30.1],[210.2,60.0],[246.0,99.3],[278.6,143.0],[295.3,193.3],[300.9,246.6],[295.8,301.0],[283.6,355.2],[262.1,411.5],[231.5,464.3],[193.4,514.9],[153.5,563.2],[112.8,609.2]],[[55.3,-3.0],[112.4,6.3],[165.2,25.2],[213.4,52.3],[253.2,88.5],[285.8,129.5],[307.9,179.5],[314.5,234.1],[311.4,289.3],[303.9,346.1],[289.5,403.5],[264.9,459.7],[219.7,510.1],[175.9,558.9],[131.7,610.2]],[[54.4,-1.2],[111.0,9.5],[162.3,29.7],[207.1,59.5],[243.9,95.4],[277.3,137.6],[294.8,184.4],[301.9,233.9],[300.8,285.8],[288.3,339.1],[272.8,395.5],[247.2,449.0],[208.4,503.3],[168.8,551.4],[124.3,594.9]],[[55.1,-1.8],[113.2,8.9],[166.8,27.3],[214.6,56.6],[254.9,94.8],[285.7,140.2],[308.0,190.8],[315.2,251.3],[315.4,311.2],[306.8,370.6],[290.3,430.5],[270.5,488.2],[227.2,542.0],[182.3,597.7],[137.0,654.8]],[[55.8,-5.2],[111.9,7.2],[165.6,26.4],[210.8,57.7],[247.8,98.0],[275.8,144.9],[289.4,197.1],[294.1,252.4],[291.1,308.6],[277.2,370.1],[257.4,426.9],[232.7,484.6],[193.5,540.1],[156.6,597.2],[119.5,651.4]],[[55.9,-2.6],[114.3,5.6],[168.1,26.5],[215.6,54.0],[255.1,87.4],[286.0,131.8],[311.9,178.1],[325.3,229.8],[329.1,288.7],[320.9,348.4],[304.7,408.3],[275.2,467.5],[228.8,523.0],[182.3,578.4],[129.9,628.7]],[[56.2,-3.2],[112.6,6.4],[166.7,23.7],[213.6,54.3],[252.3,92.6],[281.0,135.7],[299.5,186.1],[307.2,240.5],[305.8,297.5],[297.7,355.4],[284.8,412.8],[260.9,469.1],[220.6,526.3],[179.5,582.0],[134.1,635.8]],[[54.5,-4.4],[111.6,6.3],[166.6,23.5],[217.0,50.6],[256.3,85.8],[288.2,127.1],[306.4,178.6],[314.9,235.4],[315.8,291.0],[310.1,348.6],[299.4,409.7],[274.3,469.0],[226.8,520.7],[177.1,576.4],[129.3,631.5]]]},"guided":{"noise":[[[41.4,-3.8],[70.3,-3.5],[98.7,4.5],[129.9,2.6],[154.8,7.4],[214.5,5.8],[246.5,7.3],[275.9,7.3],[312.2,4.0],[340.7,1.1],[348.6,7.0],[349.7,6.3],[386.2,9.0],[418.2,7.3],[453.4,2.0]],[[31.1,0.3],[68.7,-1.4],[95.2,-3.4],[137.7,-8.8],[182.0,-9.3],[227.5,-15.8],[285.3,-11.8],[298.8,-7.0],[335.5,-8.9],[382.8,-10.1],[419.7,-7.9],[441.9,-7.2],[477.4,-8.7],[520.9,-15.6],[546.0,-16.1]],[[16.2,3.5],[51.5,4.2],[73.5,3.4],[104.6,7.6],[135.9,5.8],[195.5,6.5],[223.1,2.1],[251.1,-5.2],[299.1,-15.1],[324.3,-17.9],[353.0,-11.4],[362.3,-9.3],[393.9,1.9],[459.3,-1.6],[485.6,-11.8]],[[16.8,5.2],[62.2,8.1],[87.2,3.1],[120.4,3.8],[161.2,6.4],[197.2,8.2],[248.1,5.6],[277.8,19.8],[315.3,23.3],[348.6,23.6],[369.9,26.0],[419.7,20.3],[447.6,15.5],[473.1,18.1],[491.8,25.4]],[[39.6,-4.6],[67.0,1.6],[104.8,-4.1],[131.1,-1.0],[162.5,4.2],[200.0,9.1],[217.4,9.4],[238.3,8.6],[292.6,1.0],[314.6,11.7],[331.0,6.1],[339.5,4.5],[366.0,8.5],[406.9,15.1],[470.9,15.9]],[[31.6,3.0],[76.0,0.5],[123.4,7.5],[152.1,6.0],[177.7,-6.4],[207.5,1.7],[267.9,-6.6],[313.8,-11.8],[366.5,-8.1],[403.4,-3.9],[432.1,0.2],[423.6,2.7],[440.6,7.5],[480.1,14.3],[484.9,11.9]],[[51.7,0.3],[77.2,0.8],[111.2,-5.1],[149.1,5.4],[182.9,10.3],[198.8,8.9],[227.2,9.2],[260.7,10.3],[298.9,10.9],[341.3,11.6],[387.9,10.2],[406.0,7.2],[443.4,18.0],[484.5,24.1],[507.2,29.6]],[[16.4,-2.4],[52.4,2.8],[95.1,-1.4],[148.0,0.1],[174.1,-2.7],[203.9,-9.7],[226.5,-3.0],[262.4,6.5],[307.2,-0.2],[356.7,-2.9],[415.6,4.0],[433.3,7.2],[459.9,1.4],[465.7,8.8],[496.8,13.8]]],"x0hat":[[[[53.7,1.2],[106.8,10.7],[156.2,29.5],[200.5,56.0],[237.1,91.6],[264.3,135.5],[282.9,185.9],[292.4,240.8],[290.3,298.2],[280.6,355.9],[263.2,411.8],[239.5,466.8],[196.5,519.1],[153.8,569.7],[111.8,618.8]],[[53.6,1.1],[106.6,10.2],[156.0,28.1],[200.0,54.0],[236.1,88.5],[264.8,130.4],[283.0,180.3],[292.7,234.5],[291.8,291.5],[281.2,349.3],[262.9,405.8],[238.7,461.8],[193.3,515.7],[147.5,567.6],[103.0,618.2]],[[53.8,0.9],[107.1,9.9],[156.9,28.1],[201.4,54.2],[238.9,88.3],[267.3,130.9],[288.6,179.5],[300.5,233.3],[298.9,291.0],[288.6,348.8],[270.3,405.0],[246.3,460.3],[201.8,513.0],[157.4,563.9],[112.8,613.8]],[[53.6,0.5],[106.9,9.7],[156.9,28.2],[201.1,55.2],[237.0,91.3],[264.4,135.0],[280.4,187.0],[288.2,241.8],[284.6,299.9],[274.2,357.3],[257.5,413.5],[234.8,469.6],[190.2,522.2],[146.8,573.5],[105.3,623.1]],[[53.8,0.8],[107.0,10.0],[157.0,28.1],[200.6,55.4],[236.6,91.0],[263.8,134.5],[282.1,184.9],[291.2,239.5],[287.8,297.2],[277.1,353.8],[260.9,410.2],[237.4,466.1],[193.4,519.3],[150.7,570.1],[109.1,619.7]],[[53.8,0.9],[107.5,9.7],[157.4,28.1],[202.2,54.2],[238.3,90.3],[267.0,132.9],[284.6,183.5],[291.8,238.3],[287.5,295.9],[275.5,352.9],[257.3,408.8],[233.0,464.3],[188.5,517.5],[146.0,569.0],[103.2,619.7]],[[53.8,1.2],[107.1,10.6],[156.6,29.1],[200.2,56.0],[235.5,91.5],[264.2,133.8],[281.7,183.4],[290.3,236.8],[287.3,293.5],[275.8,349.9],[257.9,405.9],[234.9,461.7],[192.7,514.2],[150.5,565.4],[109.1,616.0]],[[54.0,1.3],[107.3,11.0],[156.8,29.9],[200.1,56.9],[235.8,92.4],[263.6,135.3],[282.5,184.6],[291.7,238.5],[288.1,295.7],[276.7,353.1],[257.7,409.3],[233.6,465.4],[190.3,518.5],[148.3,570.1],[106.7,621.0]]],[[[53.7,0.7],[105.8,11.8],[152.3,33.6],[191.0,63.9],[220.4,101.9],[241.3,145.7],[251.6,194.1],[253.2,244.8],[245.0,296.8],[230.0,348.8],[208.7,400.2],[182.1,449.6],[151.1,497.7],[119.6,543.8],[88.2,588.0]],[[52.2,0.1],[102.7,8.0],[148.4,25.7],[187.3,51.9],[217.4,86.9],[239.5,128.1],[252.9,175.1],[256.1,225.4],[251.2,278.0],[239.3,332.4],[220.9,386.8],[195.8,439.9],[157.2,492.2],[118.8,542.8],[80.9,592.4]],[[52.0,1.7],[102.5,11.2],[148.0,30.4],[186.5,58.1],[216.5,93.9],[239.7,135.1],[253.2,181.7],[257.3,231.6],[253.2,283.1],[242.1,334.5],[224.3,387.0],[200.8,437.3],[166.3,489.2],[131.9,539.1],[96.3,584.8]],[[52.9,0.7],[103.8,11.2],[149.5,32.1],[187.6,62.5],[216.2,101.9],[235.9,146.8],[246.9,196.9],[249.5,250.1],[243.3,305.5],[230.3,361.2],[210.8,415.7],[188.9,469.5],[151.5,520.9],[114.7,571.4],[78.7,621.2]],[[53.1,0.1],[103.9,11.5],[149.6,32.8],[187.0,63.5],[214.9,102.3],[234.3,147.1],[243.4,196.4],[243.8,248.8],[236.9,303.1],[223.0,357.9],[202.7,411.8],[178.9,465.4],[145.9,516.8],[114.2,568.1],[83.8,617.5]],[[53.2,-0.4],[105.8,7.4],[152.8,26.3],[192.8,54.3],[223.3,91.2],[245.2,134.1],[256.7,182.5],[260.3,233.8],[254.7,288.1],[241.5,343.7],[221.5,399.0],[193.7,454.0],[156.2,507.8],[120.6,560.5],[83.0,610.5]],[[53.5,0.0],[105.6,10.3],[152.4,30.9],[190.5,61.1],[218.8,99.3],[239.2,142.6],[248.6,191.4],[250.7,243.0],[244.2,296.9],[231.7,351.3],[213.7,405.4],[189.6,458.7],[156.5,512.0],[122.8,564.1],[88.7,614.3]],[[53.1,-0.6],[104.6,8.0],[151.6,26.5],[191.0,54.2],[221.5,90.6],[243.6,132.7],[256.5,180.1],[262.6,230.5],[257.5,284.5],[245.8,339.9],[228.5,395.2],[203.3,449.6],[163.5,502.8],[124.6,555.9],[86.6,608.0]]],[[[53.9,-2.5],[106.8,6.4],[153.6,27.4],[194.1,56.0],[224.7,92.5],[246.0,134.8],[257.1,180.8],[258.5,229.1],[249.4,278.2],[231.8,327.5],[208.2,376.9],[177.2,422.6],[146.5,467.8],[115.1,510.7],[84.4,551.9]],[[53.3,-3.0],[105.2,3.4],[152.3,20.5],[192.9,46.7],[223.0,81.9],[244.8,122.6],[260.4,167.6],[264.1,216.7],[258.0,267.3],[245.4,319.6],[225.9,372.4],[199.2,424.0],[159.9,472.4],[122.4,518.2],[86.1,565.5]],[[53.0,-0.3],[104.5,8.2],[150.1,27.4],[187.7,55.5],[216.2,90.7],[238.2,131.6],[249.1,175.6],[251.0,222.5],[244.2,271.2],[229.2,319.9],[210.5,370.5],[184.7,418.2],[151.7,467.0],[118.1,510.6],[82.3,550.3]],[[53.5,-1.8],[107.0,5.9],[155.3,25.0],[196.4,54.2],[228.6,92.2],[251.6,136.4],[266.0,184.7],[270.5,237.4],[266.9,290.1],[254.7,343.5],[234.7,397.0],[211.2,450.0],[173.3,500.2],[136.1,550.8],[99.1,602.5]],[[53.7,-4.2],[106.6,4.3],[154.8,23.7],[194.1,53.7],[223.7,92.1],[245.3,135.6],[256.5,183.3],[258.8,234.3],[252.4,286.6],[238.2,341.3],[215.5,393.3],[189.8,445.4],[158.2,495.2],[130.0,546.8],[101.6,595.7]],[[54.0,-2.4],[108.0,3.2],[156.9,22.2],[198.8,50.2],[232.1,85.0],[256.6,127.2],[272.6,173.3],[278.7,223.7],[275.6,278.2],[262.1,332.7],[240.8,387.8],[212.1,441.7],[176.6,493.6],[143.3,545.3],[105.0,592.3]],[[54.2,-3.5],[108.2,3.4],[158.5,21.2],[200.6,49.8],[231.8,87.2],[254.6,128.7],[266.9,175.9],[270.9,225.3],[264.7,277.3],[251.1,330.2],[232.1,382.8],[205.6,433.7],[172.9,486.5],[140.3,537.8],[105.0,587.2]],[[53.7,-4.0],[106.9,2.2],[156.8,18.6],[199.7,45.2],[231.7,80.3],[254.7,121.2],[270.2,166.6],[277.4,215.8],[274.0,267.2],[263.2,320.4],[246.7,375.4],[220.0,430.6],[179.9,481.1],[138.3,534.7],[99.5,587.8]]],[[[53.9,-4.8],[107.2,2.1],[154.8,21.4],[196.8,47.2],[229.2,81.4],[253.7,121.1],[267.0,165.3],[269.6,211.7],[261.9,258.7],[245.7,306.0],[220.7,354.2],[187.6,398.3],[154.9,441.7],[121.7,482.9],[89.1,522.1]],[[53.5,-4.7],[107.3,-0.6],[156.5,13.9],[199.3,37.6],[232.6,70.6],[257.4,108.4],[274.8,151.8],[279.2,198.9],[273.1,246.6],[261.6,296.2],[243.0,345.9],[216.6,393.8],[176.4,437.3],[138.1,479.2],[101.2,523.7]],[[53.3,-2.9],[106.0,4.0],[153.0,21.3],[192.3,47.5],[222.1,80.6],[245.4,119.9],[257.8,161.2],[261.0,204.5],[255.9,249.7],[240.3,295.2],[221.7,343.9],[195.3,388.7],[160.3,435.7],[125.3,476.3],[87.3,513.1]],[[53.6,-3.6],[108.1,2.3],[159.5,17.4],[203.8,43.8],[238.8,78.9],[265.2,120.2],[283.9,166.3],[290.4,218.6],[289.8,271.4],[278.8,324.3],[259.2,377.1],[235.9,428.0],[195.3,475.6],[154.5,524.7],[114.1,575.2]],[[53.7,-5.7],[107.0,1.3],[157.3,17.1],[199.1,44.5],[231.1,80.4],[255.0,121.7],[267.2,167.1],[270.7,215.9],[265.3,265.4],[250.2,319.7],[226.8,369.2],[200.3,419.1],[167.3,467.8],[138.3,517.8],[109.0,564.7]],[[54.0,-4.6],[109.0,-1.5],[159.5,14.7],[203.3,39.4],[237.9,71.1],[264.5,111.0],[284.5,154.0],[294.1,201.3],[294.4,254.1],[283.0,307.2],[262.3,359.8],[231.9,411.6],[193.0,461.3],[155.1,510.8],[113.8,555.5]],[[54.1,-5.2],[108.3,-0.7],[159.6,13.2],[202.5,39.9],[236.6,74.3],[260.6,113.1],[276.1,157.7],[282.6,204.9],[278.6,254.8],[266.8,305.6],[248.7,355.9],[221.5,404.4],[185.9,455.6],[150.3,504.7],[111.2,552.2]],[[53.5,-6.0],[107.8,-1.3],[159.2,11.8],[204.1,35.8],[238.6,68.6],[263.7,107.2],[280.6,150.9],[289.1,199.1],[289.7,247.1],[281.6,298.9],[266.7,353.1],[239.1,405.6],[196.0,451.9],[151.6,502.3],[110.3,552.2]]],[[[54.0,-6.4],[107.9,-1.6],[156.7,16.1],[199.2,40.0],[232.0,72.7],[260.1,109.8],[273.9,152.3],[277.2,196.9],[270.4,241.8],[255.1,286.9],[230.4,333.8],[197.0,376.6],[163.7,418.3],[129.9,457.8],[95.9,495.6]],[[53.6,-6.1],[107.9,-3.6],[157.7,9.0],[202.0,29.7],[237.2,60.2],[264.1,95.2],[283.4,137.0],[288.7,182.5],[284.1,228.2],[273.7,275.4],[255.2,323.1],[228.0,369.0],[187.3,410.6],[148.7,450.8],[110.4,494.3]],[[53.1,-4.1],[107.1,0.6],[155.3,15.7],[196.6,40.4],[228.7,70.7],[256.0,107.6],[270.2,146.3],[275.0,187.3],[271.6,230.0],[256.2,274.5],[237.1,321.8],[208.8,365.7],[172.5,411.7],[136.2,450.7],[96.3,486.9]],[[53.5,-5.0],[108.9,-0.9],[159.9,11.8],[205.4,35.2],[243.3,67.6],[272.5,105.6],[293.5,148.6],[302.0,200.0],[303.1,251.2],[293.2,302.3],[273.8,353.6],[250.5,402.6],[209.2,447.6],[167.4,494.9],[125.8,544.2]],[[53.7,-7.6],[107.3,-2.2],[157.5,11.4],[199.4,37.2],[232.4,71.2],[258.1,110.4],[271.1,153.7],[275.3,199.9],[271.0,246.6],[256.1,298.9],[232.2,345.7],[204.4,393.6],[170.2,440.1],[140.3,488.5],[110.3,534.1]],[[53.8,-5.8],[108.9,-4.5],[160.4,10.0],[205.3,31.2],[240.8,58.8],[268.7,96.6],[291.0,136.1],[302.0,180.7],[304.6,231.7],[293.2,283.0],[272.3,333.7],[239.0,383.5],[196.6,430.8],[155.4,478.3],[109.1,521.0]],[[54.3,-6.2],[108.3,-3.3],[159.4,8.7],[203.1,33.9],[238.1,66.2],[263.0,102.1],[278.8,144.7],[285.7,189.9],[282.0,237.7],[270.3,286.6],[252.3,334.7],[224.2,381.2],[187.9,430.1],[151.3,477.0],[110.6,522.5]],[[53.2,-7.2],[107.9,-4.0],[159.9,7.1],[206.6,28.4],[241.7,58.7],[268.6,93.9],[285.8,136.5],[295.0,183.4],[294.7,229.2],[286.9,278.0],[271.8,330.0],[242.4,380.0],[197.8,423.4],[151.7,471.3],[108.8,519.1]]],[[[54.6,-8.0],[109.6,-4.0],[159.4,12.9],[202.3,35.5],[235.8,67.0],[266.3,102.3],[281.8,143.4],[285.5,187.2],[278.0,231.2],[261.7,274.9],[236.2,320.6],[201.1,361.9],[164.3,401.7],[125.5,440.1],[86.1,477.4]],[[53.9,-7.4],[109.7,-5.7],[160.1,5.7],[206.1,24.7],[243.8,53.0],[274.0,85.2],[295.4,125.9],[301.8,170.7],[297.1,215.7],[286.4,261.8],[266.9,308.5],[237.2,353.5],[192.5,394.1],[149.4,434.0],[106.7,477.2]],[[53.3,-5.5],[109.0,-2.1],[158.3,11.0],[201.3,34.0],[235.8,62.4],[267.1,96.8],[283.9,133.9],[290.3,173.4],[286.9,214.4],[270.8,257.5],[250.7,303.6],[220.4,345.9],[181.2,390.0],[141.2,428.2],[97.7,464.7]],[[53.2,-7.5],[109.8,-5.5],[160.2,4.6],[205.5,25.1],[244.0,54.2],[274.4,88.7],[296.4,128.8],[304.8,178.0],[304.8,227.2],[293.3,275.5],[271.9,324.2],[246.0,370.0],[201.2,412.0],[156.0,456.5],[110.9,503.5]],[[53.6,-10.9],[108.2,-7.8],[158.4,2.9],[199.7,25.9],[234.4,56.3],[261.9,92.4],[275.3,132.9],[278.9,176.2],[275.2,219.7],[258.3,269.5],[233.2,313.3],[203.7,358.1],[168.3,401.8],[136.0,447.8],[103.9,491.4]],[[54.1,-8.7],[111.1,-10.1],[164.4,1.7],[210.3,19.5],[246.9,42.5],[277.0,76.9],[301.6,112.6],[314.0,153.9],[317.2,202.0],[304.6,250.6],[282.6,298.8],[247.3,345.5],[201.7,389.8],[155.3,435.1],[103.8,476.1]],[[54.5,-8.8],[109.3,-8.0],[160.5,1.2],[205.3,24.0],[241.6,53.1],[267.9,85.5],[285.3,124.9],[292.0,167.6],[288.2,212.6],[275.8,258.5],[257.2,303.4],[227.0,346.5],[186.6,391.8],[145.4,435.5],[100.3,478.2]],[[53.0,-9.6],[108.8,-7.6],[160.9,1.5],[209.2,20.8],[245.7,47.8],[275.0,78.9],[293.2,119.7],[303.2,165.3],[302.6,208.5],[293.5,254.6],[277.1,304.1],[244.9,351.2],[196.2,392.0],[145.9,437.1],[97.6,482.7]]]],"x0guided":[[[[50.8,-5.0],[100.9,-1.5],[147.4,11.1],[188.7,31.4],[222.4,60.9],[246.6,98.7],[262.2,142.9],[268.8,191.7],[263.8,242.9],[251.1,294.5],[230.8,344.2],[204.1,393.2],[158.5,439.5],[113.5,484.4],[69.9,528.5]],[[51.2,-5.1],[101.9,-2.2],[149.0,9.5],[190.6,29.2],[224.4,57.6],[250.7,93.2],[266.6,137.0],[273.9,185.0],[270.7,235.8],[257.7,287.3],[237.1,337.6],[210.6,387.5],[163.0,435.3],[115.6,481.5],[70.0,527.1]],[[50.8,-5.3],[101.1,-2.3],[147.9,9.7],[189.4,29.7],[224.0,57.7],[249.3,94.2],[267.6,136.6],[276.6,184.4],[271.9,236.0],[258.6,287.6],[237.3,337.7],[210.3,386.9],[163.1,433.6],[116.3,478.8],[70.0,523.8]],[[51.1,-5.7],[101.9,-2.7],[149.3,9.6],[191.1,30.4],[224.5,60.3],[249.3,97.8],[262.8,143.6],[268.1,192.3],[261.9,244.2],[249.1,295.4],[229.8,345.4],[204.6,395.3],[157.8,441.9],[112.6,487.5],[69.9,532.1]],[[51.0,-5.4],[101.5,-2.3],[148.7,9.6],[189.6,30.8],[222.8,60.2],[247.2,97.5],[262.8,141.8],[269.1,190.2],[263.0,241.7],[249.5,292.2],[230.6,342.4],[204.4,392.2],[157.8,439.3],[113.0,484.5],[70.0,529.1]],[[51.5,-5.3],[102.8,-2.7],[150.4,9.6],[192.8,29.4],[226.6,59.4],[252.9,95.7],[268.1,140.1],[272.9,188.7],[266.3,240.2],[252.0,290.9],[231.5,340.7],[204.8,390.0],[158.1,437.1],[113.9,482.8],[70.0,528.5]],[[51.1,-4.9],[101.7,-1.7],[148.4,10.6],[189.2,31.4],[221.8,60.8],[247.8,96.9],[262.5,140.3],[268.4,187.6],[262.7,238.1],[248.4,288.4],[227.7,338.2],[202.1,387.9],[157.3,434.4],[113.1,479.9],[70.1,525.4]],[[51.4,-4.8],[102.1,-1.3],[149.0,11.4],[189.7,32.2],[222.9,61.6],[248.0,98.3],[264.4,141.4],[271.0,189.1],[264.8,240.2],[250.9,291.4],[229.3,341.4],[202.6,391.3],[156.9,438.4],[113.0,484.3],[70.0,530.2]]],[[[52.5,-5.6],[103.2,-0.7],[148.5,14.9],[185.9,38.9],[214.1,70.7],[233.7,108.2],[242.8,150.4],[243.1,194.8],[233.6,240.6],[217.4,286.3],[194.8,331.4],[167.0,374.6],[134.8,416.6],[102.4,456.7],[70.8,495.8]],[[51.4,-6.2],[101.2,-4.5],[146.1,6.9],[184.3,26.9],[213.6,55.6],[235.0,90.5],[247.5,131.2],[250.0,175.3],[244.3,221.6],[231.6,269.8],[212.5,317.9],[186.6,364.7],[147.3,410.8],[108.6,455.4],[70.9,499.7]],[[50.2,-4.4],[98.9,-1.2],[142.6,11.8],[179.3,33.4],[207.5,62.9],[228.9,98.0],[240.6,138.4],[242.8,182.1],[237.0,227.4],[224.0,272.6],[204.5,318.9],[179.2,363.0],[142.9,408.8],[107.1,452.7],[70.8,493.3]],[[52.2,-5.6],[102.4,-1.4],[147.5,13.2],[184.8,37.3],[212.8,70.4],[231.8,109.0],[242.1,152.8],[244.0,199.7],[237.1,248.8],[223.5,298.3],[203.3,346.5],[180.7,394.0],[142.8,439.2],[106.0,483.8],[70.3,528.5]],[[52.1,-6.2],[102.0,-1.1],[146.7,14.0],[183.0,38.4],[209.9,70.9],[228.3,109.4],[236.5,152.4],[235.9,198.6],[228.0,246.6],[213.1,295.1],[191.8,342.8],[167.1,390.0],[133.2,435.3],[101.1,480.7],[70.7,525.0]],[[52.2,-6.7],[103.9,-5.2],[149.9,7.5],[189.1,29.2],[218.6,59.8],[239.5,96.5],[250.2,138.6],[252.8,183.6],[246.3,231.6],[232.1,281.0],[211.2,330.1],[182.4,378.8],[144.1,426.3],[108.1,473.2],[70.6,517.9]],[[52.1,-6.2],[102.9,-2.2],[148.4,12.2],[185.2,36.1],[212.2,68.0],[231.3,105.1],[239.4,147.6],[240.2,193.0],[232.4,240.6],[218.6,288.8],[199.2,336.6],[173.8,383.6],[139.5,430.8],[105.1,477.0],[70.6,522.0]],[[51.9,-6.8],[102.2,-4.5],[148.1,7.7],[186.3,29.2],[215.6,59.4],[236.6,95.2],[248.4,136.3],[253.3,180.5],[247.0,228.2],[234.2,277.4],[215.7,326.4],[189.3,374.5],[148.5,421.6],[108.9,468.7],[70.7,515.6]]],[[[52.4,-8.7],[103.9,-6.1],[149.3,8.7],[188.4,31.1],[217.5,61.3],[237.4,97.4],[247.0,137.2],[247.0,179.3],[236.5,222.1],[217.5,265.2],[192.4,308.4],[160.0,347.8],[127.9,386.8],[95.3,423.7],[64.3,459.8]],[[51.9,-9.2],[102.4,-9.0],[148.1,1.9],[187.3,21.8],[216.0,50.8],[236.4,85.2],[250.5,124.0],[252.8,166.9],[245.3,211.3],[231.3,257.3],[210.4,303.9],[182.3,349.4],[141.6,391.5],[102.9,431.3],[66.3,473.3]],[[51.6,-6.6],[101.7,-4.2],[146.0,8.7],[182.2,30.5],[209.3,59.5],[230.0,94.2],[239.5,132.0],[240.0,172.6],[231.9,215.1],[215.5,257.5],[195.4,301.9],[168.3,343.4],[133.9,385.9],[99.2,423.5],[63.3,458.1]],[[51.5,-8.0],[103.0,-6.5],[149.3,6.5],[188.5,29.5],[218.7,61.3],[239.6,99.3],[252.0,141.4],[254.5,187.8],[249.0,234.3],[234.7,281.6],[212.7,328.9],[187.2,375.7],[147.5,419.8],[108.7,464.5],[70.8,511.1]],[[51.6,-10.4],[102.3,-8.0],[148.4,5.2],[185.6,29.1],[213.1,61.2],[232.6,98.6],[241.7,140.1],[241.8,185.0],[233.3,231.1],[216.9,279.6],[192.2,325.5],[164.3,371.4],[130.6,415.1],[100.8,460.8],[71.1,504.5]],[[51.6,-8.5],[103.2,-9.1],[149.7,3.8],[189.2,25.6],[220.2,54.3],[242.2,90.4],[255.8,130.3],[259.5,174.6],[254.1,222.9],[238.1,271.3],[214.5,320.2],[183.4,368.0],[145.6,413.8],[110.3,459.7],[70.7,501.6]],[[51.8,-9.7],[103.5,-8.8],[151.4,2.8],[191.1,25.3],[219.9,56.6],[240.4,92.0],[250.4,133.0],[252.0,176.2],[243.5,222.1],[227.4,269.0],[206.1,315.4],[177.3,360.2],[142.3,406.9],[107.7,452.3],[71.0,496.5]],[[51.7,-10.2],[102.9,-10.1],[150.9,0.2],[191.8,20.6],[221.7,49.5],[242.8,84.3],[256.3,123.5],[261.5,166.5],[256.1,211.8],[243.4,258.8],[224.8,307.6],[196.1,356.6],[154.1,401.1],[110.9,448.7],[71.1,496.5]]],[[[52.8,-10.2],[105.0,-8.6],[151.6,5.3],[192.5,25.8],[223.8,54.6],[247.2,89.0],[259.4,127.8],[261.0,168.9],[252.1,210.6],[234.9,252.4],[208.8,295.3],[174.6,334.1],[140.9,372.2],[106.6,408.0],[73.9,442.8]],[[52.0,-10.7],[104.3,-12.5],[152.1,-4.0],[193.4,13.6],[225.2,40.6],[248.5,72.5],[264.4,109.9],[267.3,151.0],[259.8,192.8],[246.7,236.3],[226.7,280.1],[198.8,322.0],[157.1,359.5],[117.4,395.5],[79.8,434.8]],[[52.8,-8.2],[105.0,-6.6],[151.6,5.3],[190.4,26.3],[219.7,54.0],[242.5,88.0],[254.5,124.0],[257.2,162.0],[251.7,201.8],[235.6,242.0],[216.5,285.4],[189.7,324.9],[154.1,366.6],[118.7,402.0],[81.2,434.3]],[[50.6,-9.6],[102.1,-9.7],[150.5,-0.6],[191.8,19.7],[223.9,48.8],[247.3,84.1],[263.0,124.1],[266.5,170.5],[262.9,217.2],[249.0,264.1],[226.3,310.9],[200.0,355.7],[156.5,397.3],[113.1,440.6],[70.7,486.0]],[[51.0,-11.8],[101.5,-10.8],[149.1,-1.1],[188.1,20.3],[217.3,50.1],[238.4,85.4],[247.9,124.7],[248.7,167.4],[240.5,211.0],[222.6,259.2],[196.5,302.6],[167.2,346.5],[131.5,389.1],[99.9,433.2],[68.8,475.0]],[[50.5,-10.6],[102.1,-13.4],[149.2,-3.3],[189.4,15.5],[220.6,41.3],[243.8,75.2],[260.3,112.1],[266.4,153.5],[263.2,200.3],[248.4,247.4],[224.3,294.0],[190.4,339.8],[148.0,383.6],[107.0,427.3],[63.3,467.0]],[[50.8,-11.2],[101.8,-12.7],[149.9,-4.8],[189.6,15.9],[220.4,44.4],[241.2,77.1],[253.4,115.7],[256.7,156.9],[249.5,200.8],[234.5,245.7],[213.2,290.0],[182.7,332.4],[143.8,377.6],[105.2,420.9],[63.9,463.4]],[[50.4,-12.0],[101.5,-13.3],[149.7,-6.2],[191.4,11.8],[222.8,38.6],[244.8,71.2],[258.5,108.9],[263.8,151.1],[261.2,193.1],[250.0,238.9],[231.9,287.1],[201.1,333.6],[154.9,373.9],[107.5,418.4],[64.1,463.2]]],[[[52.6,-10.1],[104.9,-8.9],[152.2,5.2],[193.2,25.4],[224.6,54.5],[251.2,87.9],[263.5,126.8],[265.4,167.8],[257.0,209.0],[240.3,250.5],[214.1,293.7],[179.2,332.9],[144.5,370.9],[109.2,406.8],[74.3,441.6]],[[51.0,-9.5],[102.8,-10.5],[150.0,-1.3],[191.7,16.0],[224.4,43.0],[248.7,74.6],[265.4,112.9],[268.2,155.0],[261.0,197.3],[248.1,241.0],[227.0,285.3],[197.2,327.7],[154.0,365.9],[112.8,402.7],[72.4,443.2]],[[52.1,-7.7],[105.1,-6.5],[152.3,5.0],[192.5,26.1],[223.6,52.8],[249.9,86.1],[263.1,121.2],[266.8,158.7],[262.4,197.8],[246.0,238.8],[225.9,282.5],[196.6,322.8],[159.3,365.2],[122.0,400.6],[81.6,433.8]],[[49.2,-10.8],[100.5,-12.5],[147.3,-5.6],[188.5,12.1],[222.2,38.7],[247.2,70.9],[264.0,108.1],[268.3,153.7],[265.1,199.1],[251.1,244.5],[227.5,290.0],[200.0,333.2],[154.4,372.4],[108.6,414.0],[63.8,458.4]],[[51.1,-13.6],[102.1,-14.0],[149.7,-6.4],[189.0,13.4],[219.3,41.5],[242.4,74.7],[252.8,112.1],[254.3,152.4],[247.5,193.2],[229.9,239.5],[203.4,280.4],[173.0,322.3],[136.3,362.9],[103.7,405.4],[72.0,445.9]],[[52.2,-11.7],[105.6,-16.1],[155.4,-7.5],[198.7,7.9],[232.5,29.7],[258.7,61.6],[279.3,95.3],[288.7,134.1],[289.7,179.3],[276.6,224.7],[254.0,269.7],[219.1,313.7],[175.0,355.1],[132.2,396.8],[85.2,434.5]],[[52.2,-12.1],[104.2,-15.0],[153.3,-8.8],[194.9,10.6],[227.9,37.0],[250.7,67.0],[264.5,103.8],[269.2,143.1],[263.5,185.1],[249.8,228.1],[229.7,270.4],[199.6,311.0],[161.2,354.1],[122.6,395.2],[80.7,435.6]],[[50.7,-12.3],[102.9,-14.2],[152.4,-8.3],[196.6,8.0],[229.3,33.2],[253.7,63.2],[268.4,100.7],[275.2,142.6],[272.4,183.2],[262.0,227.0],[244.4,273.8],[212.6,318.7],[165.6,356.9],[117.0,399.8],[72.4,443.1]]],[[[53.6,-10.3],[107.6,-8.6],[156.3,6.1],[198.1,26.5],[230.6,55.7],[260.0,88.7],[274.5,127.6],[277.2,169.0],[268.6,210.8],[251.3,252.2],[224.8,295.6],[188.6,334.6],[150.8,372.2],[110.9,408.3],[71.1,443.8]],[[52.1,-10.0],[106.1,-11.0],[154.7,-2.1],[198.9,14.2],[234.7,39.9],[263.1,69.6],[282.8,107.7],[287.4,149.8],[280.8,192.2],[268.3,235.8],[247.0,279.9],[215.4,322.2],[169.0,360.2],[124.1,397.5],[79.9,438.4]],[[52.5,-7.6],[107.4,-6.3],[155.9,4.8],[198.2,25.7],[231.8,52.0],[262.3,84.4],[278.4,119.4],[283.9,156.8],[279.8,195.8],[262.8,236.8],[242.0,280.8],[210.9,321.0],[170.9,363.1],[130.1,399.2],[86.2,433.8]],[[50.9,-11.8],[105.2,-13.9],[153.3,-8.1],[196.4,8.3],[232.6,33.1],[260.7,63.4],[280.4,99.3],[286.5,144.3],[284.3,189.3],[270.5,233.4],[246.8,277.9],[218.5,319.5],[171.5,357.3],[124.0,397.6],[77.3,440.8]],[[51.9,-14.4],[104.6,-14.9],[153.1,-7.6],[192.7,11.8],[225.6,38.8],[251.3,71.4],[263.0,108.4],[264.8,148.2],[259.3,188.1],[240.6,234.4],[213.8,274.7],[182.5,316.0],[145.4,356.2],[111.3,398.7],[77.9,439.3]],[[52.7,-11.4],[108.2,-15.4],[160.0,-6.2],[204.5,9.0],[239.5,29.3],[268.3,61.0],[291.4,94.1],[302.3,132.7],[304.0,178.2],[290.0,224.2],[266.5,269.7],[229.8,313.8],[182.7,355.5],[134.8,398.1],[82.2,436.8]],[[53.2,-11.5],[106.7,-13.5],[156.5,-7.0],[200.0,13.1],[235.0,39.4],[259.9,69.2],[276.1,105.8],[281.4,145.7],[276.3,188.1],[262.6,231.2],[242.7,273.4],[211.1,313.7],[169.4,356.3],[126.9,397.3],[80.8,437.5]],[[51.5,-12.4],[105.9,-13.2],[156.7,-6.8],[203.5,9.7],[238.6,33.9],[266.4,62.3],[283.2,100.3],[291.9,143.1],[289.8,183.6],[279.3,226.8],[261.5,273.5],[227.8,317.9],[177.7,355.9],[126.0,398.3],[76.6,441.3]]]],"final":[[[53.6,-10.3],[107.4,-8.6],[156.1,6.1],[197.8,26.5],[230.2,55.8],[259.7,88.8],[274.0,127.7],[276.7,169.1],[268.1,210.9],[250.8,252.4],[224.0,295.8],[187.6,334.8],[149.9,372.5],[110.2,408.6],[70.5,444.0]],[[52.0,-10.0],[105.9,-10.9],[154.4,-2.0],[198.6,14.3],[234.4,40.0],[262.7,69.7],[282.5,107.8],[286.8,150.0],[280.3,192.5],[267.9,236.0],[246.6,280.2],[215.0,322.6],[168.7,360.6],[124.0,397.8],[79.8,438.7]],[[52.3,-7.5],[107.1,-6.2],[155.4,4.9],[197.6,25.8],[231.1,52.2],[261.7,84.5],[277.5,119.5],[283.0,156.9],[278.9,195.8],[261.9,236.9],[241.0,280.9],[209.7,321.2],[169.8,363.4],[129.4,399.5],[85.6,434.0]],[[50.7,-11.6],[105.0,-13.8],[152.9,-7.8],[195.9,8.5],[232.1,33.5],[260.0,63.9],[279.7,99.8],[285.8,145.1],[283.5,190.1],[269.7,234.3],[245.9,278.9],[217.9,320.4],[170.8,358.3],[123.3,398.7],[76.5,442.0]],[[51.9,-14.4],[104.5,-14.8],[152.9,-7.5],[192.4,12.0],[225.2,39.1],[250.8,71.7],[262.3,108.8],[264.0,148.6],[258.7,188.6],[239.9,235.0],[213.0,275.3],[181.4,316.6],[144.2,356.9],[110.3,399.4],[77.2,440.0]],[[52.6,-11.3],[108.1,-15.3],[160.0,-6.1],[204.3,9.1],[239.3,29.4],[267.8,61.2],[291.1,94.3],[302.0,132.9],[303.9,178.4],[289.9,224.4],[266.4,270.0],[229.4,314.1],[182.2,355.9],[134.6,398.6],[81.9,437.2]],[[53.3,-11.5],[106.6,-13.4],[156.5,-7.0],[199.9,13.2],[234.8,39.6],[259.4,69.3],[275.4,106.0],[280.7,146.0],[275.6,188.3],[262.0,231.5],[242.2,273.7],[210.5,314.1],[169.0,356.7],[126.7,397.8],[80.7,438.2]],[[51.3,-12.4],[105.7,-13.1],[156.4,-6.8],[203.3,9.7],[238.2,34.0],[265.9,62.4],[282.4,100.4],[291.0,143.3],[289.0,183.8],[278.7,227.1],[261.1,273.9],[227.3,318.3],[177.3,356.3],[125.5,398.7],[76.3,441.9]]]}},"t":[1.0,0.8335,0.667,0.5005,0.334,0.1675,0.001],"landLabel":[100,832]};
+const T=[[1.000,0.00002,1.000,-11.07],[0.8335,0.2565,0.9665,-1.326],[0.667,0.4959,0.8684,-0.560],[0.5005,0.7021,0.7121,-0.014],[0.334,0.8612,0.5082,0.527],[0.1675,0.9627,0.2705,1.270],[0.001,0.99995,0.010,4.605]];
+const C=[[9.74,0.967,0.257],[0.77,0.899,0.265],[0.55,0.820,0.295],[0.54,0.714,0.360],[0.74,0.532,0.504],[3.34,0.037,0.964]];
+const $=i=>document.getElementById(i);
+const bars=(id,rows,max,fmt)=>{$(id).innerHTML=rows.map(([l,v,hot])=>`<div class="bar"><span>${l}</span><i class="${hot?'hot':''}" style="width:${(100*v/max).toFixed(1)}%"></i><span>${fmt(v)}</span></div>`).join('')};
+bars('params',[['Ship and map sub-transformers',8],['Scene transformer',19],['Encoder embeddings',1],['DiT blocks: attention + MLPs',38],['DiT adaLN modulation',19,1],['DiT embeddings and final layer',2]],38,v=>v+'M');
+$('sched').innerHTML=T.map(r=>`<tr><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td class="n">${r[3]}</td></tr>`).join('');
+bars('snrbars',T.map(r=>['t = '+r[0],r[1]**2]),1,v=>(100*v).toFixed(v<0.01?2:0)+'%');
+$('coef').innerHTML=C.map((r,i)=>`<tr><td>${i+1}${i===0||i===5?' (1st order)':' (2nd order)'}</td><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td></tr>`).join('');
+bars('dw',[['Call 1 (t = 1)',0.0027],['Call 2',0.0031],['Call 3',0.0041],['Call 4',0.0071],['Call 5',0.0186],['Call 6 (t = 0.168)',0.9644,1]],1,v=>(100*v).toFixed(v<0.1?2:1)+'%');
+
+const svg=$('fig'),NS='http://www.w3.org/2000/svg';
+const P=pts=>pts.map((p,i)=>(i?'L':'M')+p[0]+' '+(-p[1])).join(' ');
+const ring=rs=>rs.map(r=>P(r)+'Z').join(' ');
+let base=`<defs><pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="var(--sand)" opacity=".28"/><line x1="0" y1="0" x2="0" y2="18" stroke="var(--sandedge)" stroke-width="5" opacity=".55"/></pattern></defs>`;
+base+=D.buffer.map(p=>`<path d="${ring(p)}" fill="url(#hatch)" fill-rule="evenodd"/>`).join('');
+base+=D.land.map(p=>`<path d="${ring(p)}" fill="var(--sand)" stroke="var(--sandedge)" stroke-width="4" fill-rule="evenodd"/>`).join('');
+const lx=D.landLabel;
+base+=`<text x="${lx[0]}" y="${-lx[1]}" font-size="44" font-weight="600" fill="#5b4a22" text-anchor="middle">land</text>`;
+base+=`<text x="-520" y="-370" font-size="34" fill="currentColor" text-anchor="middle" opacity=".8">${D.B} m buffer</text>`;
+base+=`<path d="${P(D.history)}" fill="none" stroke="currentColor" stroke-width="7" stroke-dasharray="4 14" stroke-linecap="round" opacity=".75"/>`;
+base+=`<text x="${D.history[0][0]}" y="${-D.history[0][1]+52}" font-size="34" fill="currentColor" opacity=".85">past 150 s</text>`;
+base+=`<g id="plans"></g>`;
+base+=`<polygon points="34,0 -20,-16 -20,16" fill="var(--red)" stroke="#fff" stroke-width="4"/>`;
+base+=`<text x="-10" y="58" font-size="34" fill="currentColor" text-anchor="middle">ship</text>`;
+const g=D.goal;
+base+=`<circle cx="${g[0]}" cy="${-g[1]}" r="20" fill="none" stroke="var(--red)" stroke-width="8"/><circle cx="${g[0]}" cy="${-g[1]}" r="6" fill="var(--red)"/>`;
+base+=`<text x="${g[0]+34}" y="${-g[1]+12}" font-size="36" font-weight="600" fill="var(--red)">goal</text>`;
+svg.innerHTML=base;
+svg.style.color='light-dark(#12323a,#d8eef1)';
+const plans=$('plans');
+let guided=false,step=0,timer=null;
+const runOf=()=>D.runs[guided?'guided':'plain'];
+const pathsAt=s=>{const r=runOf();return s===0?r.noise:s===7?r.final:(guided?r.x0guided:r.x0hat)[s-1]};
+const cap=s=>{
+ if(s===0)return `<b>Step 0: noise.</b> Eight draws of \\(x_T\\sim\\mathcal N(0,0.25I)\\), decoded as if they were plans. Zero decodes to 3.5 m/s straight ahead, so noise already drifts about 500 m forward.`;
+ if(s===7)return `<b>Final plans.</b> \\(x_{t_6}=0.037\\,x_{t_5}+0.964\\,\\hat x_0^{(6)}\\): almost exactly the last call's estimate.`+(guided?' Every sample now clears land.':' Seven of eight run onto land and overshoot the goal.');
+ const t=T[s-1];
+ return `<b>Call ${s} of 6</b> at \\(t=${t[0]}\\) (\\(\\alpha=${t[1]}\\), \\(\\sigma=${t[2]}\\)). Lines show the network's guess of the clean plan \\(\\hat x_0\\)`+(guided?', after 8 land-guidance steps.':'.')+(s===1?' The first guess is already scene-shaped: at \\(t=1\\) the input is pure noise, so this is what the model expects from the scene alone.':'');
+};
+const draw=()=>{
+ const ps=pathsAt(step);
+ plans.innerHTML=ps.map(p=>`<path d="${P([[0,0]].concat(p))}" fill="none" stroke="var(--plan)" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" opacity=".82"/><circle cx="${p[14][0]}" cy="${-p[14][1]}" r="10" fill="var(--plan)" stroke="#fff" stroke-width="3"/>`).join('');
+ $('cap').innerHTML=cap(step);
+ if(window.renderMathInElement)renderMathInElement($('cap'),{delimiters:[{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+ $('step').value=step;
+ $('g0').setAttribute('aria-pressed',String(!guided));$('g1').setAttribute('aria-pressed',String(guided));
+};
+$('step').addEventListener('input',e=>{step=+e.target.value;draw()});
+$('g0').addEventListener('click',()=>{guided=false;draw()});
+$('g1').addEventListener('click',()=>{guided=true;draw()});
+const stop=()=>{clearInterval(timer);timer=null;$('play').textContent='Play'};
+$('play').addEventListener('click',()=>{
+ if(timer){stop();return}
+ if(step===7)step=0;
+ $('play').textContent='Pause';draw();
+ timer=setInterval(()=>{if(step>=7){stop();return}step++;draw()},900);
+});
+const go=()=>{
+ if(window.renderMathInElement)renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false});
+ draw();
+};
+if(document.readyState==='complete')go();else addEventListener('load',go);
+}
+</script>
+</body>
+</html>

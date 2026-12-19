@@ -175,6 +175,8 @@ html[data-theme="light"] .experience-card:hover { background: rgba(255, 255, 255
 .current-note { max-width: 525px; margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.7; }
 .current-note p { margin: 0; }
 .current-note p + p { margin-top: 1.15em; }
+.current-learn { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 1.2em; color: var(--ink); font-size: .74rem; }
+.current-learn:hover { color: var(--cyan); }
 .focus-stack { border-top: 1px solid var(--line); }
 .focus-item { display: flex; align-items: center; gap: 15px; padding: 17px 0; border-bottom: 1px solid var(--line); }
 .focus-item span { color: var(--violet); font-family: var(--mono); font-size: .6rem; }
