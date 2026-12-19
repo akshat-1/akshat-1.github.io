@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="860.91pt" height="291.7pt" viewBox="0 0 860.91 291.7" font-family="Helvetica, Arial, 'Liberation Sans', sans-serif">
+<title>MarineDiffusionPlanner</title>
+<polyline points="220.68,141.35 522.01,4.35" fill="none" stroke="#8A8A8A" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<polyline points="220.68,163.35 522.01,287.35" fill="none" stroke="#8A8A8A" stroke-width="0.6" stroke-linejoin="round" stroke-dasharray="2 2"/>
+<rect x="522.01" y="4.35" width="334.55" height="283" rx="5" fill="#FFFFFF" stroke="#8A8A8A" stroke-width="0.7" stroke-dasharray="3 2"/>
+<text x="528.01" y="15.35" font-size="8.1" text-anchor="start" fill="#6E6E6E" font-weight="bold">CustomDiT</text>
+<polyline points="582.77,45.35 582.77,67.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="582.77,71.35 580.88,67.15 584.66,67.15" fill="#3C3C3C"/>
+<polyline points="676.53,45.35 676.53,67.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="676.53,71.35 674.64,67.15 678.42,67.15" fill="#3C3C3C"/>
+<polyline points="582.77,93.35 582.77,100.35 668.97,100.35 668.97,116.65" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="668.97,120.85 667.08,116.65 670.86,116.65" fill="#3C3C3C"/>
+<polyline points="676.53,93.35 676.53,104.35 668.97,104.35 668.97,116.65" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="668.97,120.85 667.08,116.65 670.86,116.65" fill="#3C3C3C"/>
+<polyline points="748.54,45.35 748.54,67.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="748.54,71.35 746.65,67.15 750.43,67.15" fill="#3C3C3C"/>
+<polyline points="748.54,93.35 748.54,108.35 744.48,108.35 744.48,116.65" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="744.48,120.85 742.59,116.65 746.37,116.65" fill="#3C3C3C"/>
+<polyline points="819.05,91.35 819.05,112.35 744.48,112.35 744.48,116.65" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="744.48,120.85 742.59,116.65 746.37,116.65" fill="#3C3C3C"/>
+<polyline points="668.97,135.85 668.97,144.35 696.72,144.35 696.72,159.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="696.72,163.35 694.83,159.15 698.61,159.15" fill="#3C3C3C"/>
+<polyline points="744.48,135.85 744.48,156.35 716.72,156.35 716.72,159.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="716.72,163.35 714.83,159.15 718.61,159.15" fill="#3C3C3C"/>
+<polyline points="706.72,137.35 706.72,159.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="706.72,163.35 704.83,159.15 708.61,159.15" fill="#3C3C3C"/>
+<polyline points="668.97,135.85 668.97,148.35 649.47,148.35 649.47,196.35 701.72,196.35 701.72,207.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="701.72,211.35 699.83,207.15 703.61,207.15" fill="#3C3C3C"/>
+<polyline points="706.72,185.35 706.72,200.35 711.72,200.35 711.72,207.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="711.72,211.35 709.83,207.15 713.61,207.15" fill="#3C3C3C"/>
+<polyline points="706.72,233.35 706.72,255.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="706.72,259.35 704.83,255.15 708.61,255.15" fill="#3C3C3C"/>
+<g data-node-id="denoiser.t_embedder" class="node">
+<rect x="532.01" y="71.35" width="101.52" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="582.77" y="85.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">TimestepEmbedder</text>
+</g>
+<g data-node-id="denoiser.blocks.0" class="node">
+<rect x="676.3" y="158.95" width="69.64" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.64"/>
+<rect x="674.1" y="161.15" width="69.64" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.64"/>
+<rect x="671.9" y="163.35" width="69.64" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="706.72" y="177.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">DiTBlock ×6</text>
+</g>
+<g data-node-id="denoiser.action_in_proj" class="node">
+<rect x="719.54" y="71.35" width="58.01" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="748.54" y="85.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">MlpBlock</text>
+</g>
+<g data-node-id="denoiser.y_in_proj" class="node">
+<rect x="647.53" y="71.35" width="58.01" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="676.53" y="85.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">MlpBlock</text>
+</g>
+<g data-node-id="denoiser.final_layer" class="node">
+<rect x="675.22" y="211.35" width="63.02" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="706.72" y="225.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">FinalLayer</text>
+</g>
+<g data-node-id="denoiser@add_1" class="node">
+<circle cx="668.97" cy="128.35" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="664.85,128.35 673.1,128.35" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="668.97,124.22 668.97,132.47" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="denoiser.pos_emb" class="node">
+<rect x="791.54" y="73.35" width="55.02" height="18" rx="9" fill="#F4D48C" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="819.05" y="85.5" font-size="9" text-anchor="middle" fill="#1A1A1A">pos_emb</text>
+</g>
+<g data-node-id="denoiser@add_2" class="node">
+<circle cx="744.48" cy="128.35" r="7.5" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<polyline points="740.35,128.35 748.6,128.35" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+<polyline points="744.48,124.22 744.48,132.47" fill="none" stroke="#3C3C3C" stroke-width="0.9" stroke-linejoin="round"/>
+</g>
+<g data-node-id="@in1" class="node">
+<rect x="566.52" y="27.35" width="32.51" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="582.77" y="39.5" font-size="9" text-anchor="middle" fill="#1A1A1A">in 1</text>
+</g>
+<g data-node-id="@in2" class="node">
+<rect x="660.28" y="27.35" width="32.51" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="676.53" y="39.5" font-size="9" text-anchor="middle" fill="#1A1A1A">in 2</text>
+</g>
+<g data-node-id="@in3" class="node">
+<rect x="732.29" y="27.35" width="32.51" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="748.54" y="39.5" font-size="9" text-anchor="middle" fill="#1A1A1A">in 3</text>
+</g>
+<g data-node-id="@in4" class="node">
+<rect x="690.47" y="119.35" width="32.51" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="706.72" y="131.5" font-size="9" text-anchor="middle" fill="#1A1A1A">in 4</text>
+</g>
+<g data-node-id="@out" class="node">
+<rect x="691.47" y="259.35" width="30.51" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="706.72" y="271.5" font-size="9" text-anchor="middle" fill="#1A1A1A">out</text>
+</g>
+<polyline points="20.91,67.35 20.91,70.6 197.07,70.6 197.07,89.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="197.07,93.35 195.18,89.15 198.96,89.15" fill="#3C3C3C"/>
+<polyline points="458.51,67.35 458.51,90.1 257.07,90.1 257.07,90.42" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="257.07,93.35 255.75,90.42 258.38,90.42" fill="#3C3C3C"/>
+<polyline points="73.93,67.35 73.93,73.85 207.07,73.85 207.07,89.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="207.07,93.35 205.18,89.15 208.96,89.15" fill="#3C3C3C"/>
+<polyline points="139.94,67.35 139.94,77.1 217.07,77.1 217.07,89.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="217.07,93.35 215.18,89.15 218.96,89.15" fill="#3C3C3C"/>
+<polyline points="383.74,67.35 383.74,86.85 247.07,86.85 247.07,89.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="247.07,93.35 245.18,89.15 248.96,89.15" fill="#3C3C3C"/>
+<polyline points="216.96,67.35 216.96,80.35 227.07,80.35 227.07,89.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="227.07,93.35 225.18,89.15 228.96,89.15" fill="#3C3C3C"/>
+<polyline points="295.48,67.35 295.48,83.6 237.07,83.6 237.07,89.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="237.07,93.35 235.18,89.15 238.96,89.15" fill="#3C3C3C"/>
+<polyline points="117.05,113.35 117.05,126.35 182.69,126.35 182.69,137.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="182.69,141.35 180.8,137.15 184.58,137.15" fill="#3C3C3C"/>
+<polyline points="347.09,113.35 347.09,134.35 202.69,134.35 202.69,137.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="202.69,141.35 200.8,137.15 204.58,137.15" fill="#3C3C3C"/>
+<polyline points="59.54,113.35 59.54,122.35 172.69,122.35 172.69,137.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="172.69,141.35 170.8,137.15 174.58,137.15" fill="#3C3C3C"/>
+<polyline points="227.07,115.35 227.07,130.35 192.69,130.35 192.69,137.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="192.69,141.35 190.8,137.15 194.58,137.15" fill="#3C3C3C"/>
+<polyline points="187.69,163.35 187.69,185.15" fill="none" stroke="#3C3C3C" stroke-width="0.8" stroke-linejoin="round"/>
+<polygon points="187.69,189.35 185.8,185.15 189.58,185.15" fill="#3C3C3C"/>
+<g data-node-id="scene_encoder" class="node">
+<rect x="144.04" y="93.35" width="166.04" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="227.06" y="107.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">HighCapacityVectorSceneEncoder</text>
+</g>
+<g data-node-id="denoiser" class="node">
+<rect x="154.68" y="141.35" width="66" height="22" rx="3" fill="#E4E4E4" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="187.68" y="155.5" font-size="9" text-anchor="middle" fill="#1A1A1A" font-weight="bold">CustomDiT</text>
+</g>
+<g data-node-id="input:ego" class="node">
+<rect x="4.4" y="49.35" width="33.01" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="20.91" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">ego</text>
+</g>
+<g data-node-id="input:agents" class="node">
+<rect x="51.41" y="49.35" width="45.02" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="73.92" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">agents</text>
+</g>
+<g data-node-id="input:map_lines" class="node">
+<rect x="110.43" y="49.35" width="59.01" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="139.94" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">map_lines</text>
+</g>
+<g data-node-id="input:agent_mask" class="node">
+<rect x="183.44" y="49.35" width="67.02" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="216.95" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">agent_mask</text>
+</g>
+<g data-node-id="input:map_mask" class="node">
+<rect x="264.47" y="49.35" width="62.01" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="295.47" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">map_mask</text>
+</g>
+<g data-node-id="input:map_point_mask" class="node">
+<rect x="340.48" y="49.35" width="86.53" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="383.74" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">map_point_mask</text>
+</g>
+<g data-node-id="input:goal" class="node">
+<rect x="441" y="49.35" width="35.01" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="458.51" y="61.5" font-size="9" text-anchor="middle" fill="#1A1A1A">goal</text>
+</g>
+<g data-node-id="input:noisy_plan" class="node">
+<rect x="29.02" y="95.35" width="61.02" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="59.53" y="107.5" font-size="9" text-anchor="middle" fill="#1A1A1A">noisy_plan</text>
+</g>
+<g data-node-id="input:t" class="node">
+<rect x="104.04" y="95.35" width="26" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="117.04" y="107.5" font-size="9" text-anchor="middle" fill="#1A1A1A">t</text>
+</g>
+<g data-node-id="input:proprio" class="node">
+<rect x="324.08" y="95.35" width="46.01" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="347.09" y="107.5" font-size="9" text-anchor="middle" fill="#1A1A1A">proprio</text>
+</g>
+<g data-node-id="output" class="node">
+<rect x="165.17" y="189.35" width="45.02" height="18" rx="9" fill="#FFFFFF" stroke="#3C3C3C" stroke-width="0.8"/>
+<text x="187.68" y="201.5" font-size="9" text-anchor="middle" fill="#1A1A1A">Output</text>
+</g>
+</svg>
