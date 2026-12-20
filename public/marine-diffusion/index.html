@@ -315,7 +315,7 @@ h&\leftarrow h+\alpha_4\odot\mathrm{MLP}(\mathrm{mod}(h;\beta_4,\gamma_4))
 <div>
 <h3>Detached integral</h3>
 <p>Waypoints let gradient flow only through the last \(W=3\) velocities (sg = stop-gradient):</p>
-<div class="eq">$$\hat p_k=\Delta t\Big(\sum_{j\le k-3}\mathrm{sg}(\hat v_j)+\sum_{k-3<j\le k}\hat v_j\Big)$$</div>
+<div class="eq">$$\hat p_k=\Delta t\Big(\sum_{j\le k-3}\mathrm{sg}(\hat v_j)+\sum_{k-3\lt j\le k}\hat v_j\Big)$$</div>
 <p>Without it, an error at waypoint 15 would push on all 15 velocities, and the early ones would collect very large combined gradients.</p>
 <h3>Why \(x_0\)-prediction suits planning</h3>
 <p>Substitute \(x_0=(x_t-\sigma_t\varepsilon)/\alpha_t\):</p>
@@ -323,7 +323,7 @@ h&\leftarrow h+\alpha_4\odot\mathrm{MLP}(\mathrm{mod}(h;\beta_4,\gamma_4))
 <p>An \(\varepsilon\) loss would down-weight the noisy steps by \(\alpha^2/\sigma^2\); the \(x_0\) loss keeps them. Effort goes to the coarse shape of the route, which matters most for a planner.</p>
 <h3>Optimisation</h3>
 <p>AdamW, weight decay 0.01, global batch 128 (about 8,033 steps per epoch), bf16, 100 epochs. Learning rate: linear warm-up for 5 epochs, then cosine:</p>
-<div class="eq">$$\mathrm{lr}(e)=10^{-6}+(5{\times}10^{-4}-10^{-6})\cdot\begin{cases}e/5,&e<5\\[2pt]\tfrac12\big(1+\cos\tfrac{\pi(e-5)}{95}\big),&e\ge5\end{cases}$$</div>
+<div class="eq">$$\mathrm{lr}(e)=10^{-6}+(5{\times}10^{-4}-10^{-6})\cdot\begin{cases}e/5,&e\lt 5\\[2pt]\tfrac12\big(1+\cos\tfrac{\pi(e-5)}{95}\big),&e\ge5\end{cases}$$</div>
 <p>EMA every step, \(\theta_{EMA}\leftarrow0.999\,\theta_{EMA}+0.001\,\theta\). Inference always uses the EMA weights.</p>
 </div>
 </div>
